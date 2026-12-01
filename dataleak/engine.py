@@ -32,7 +32,9 @@ def audit(
             if df.empty or not df.columns.is_unique:
                 raise ValueError("Tables need rows and unique column names.")
         roles = {c for c in [opt.target, opt.identifier, opt.group, opt.time] if c}
-        if roles.intersection(opt.exclude) or (roles | set(opt.exclude)) - set(train):
+        if roles.intersection(opt.exclude) or (
+            roles | set(opt.exclude) | set(opt.available_at_prediction)
+        ) - set(train):
             raise ValueError("Unknown column or excluded audit role.")
         if opt.prediction and (
             opt.prediction in roles or test is None or opt.prediction not in test
@@ -138,10 +140,17 @@ def audit(
                 "skipped",
                 method="Check input availability.",
             )
+    r.coverage["missing_inputs"] = [
+        f.category
+        for f in r.findings
+        if f.detector.endswith(".coverage") and f.status == "skipped"
+    ]
     counts = Counter(f.status for f in r.findings)
     r.summary = dict(
         completed=sum(counts[s] for s in ("detected", "suspected", "passed")),
         skipped=counts["skipped"],
+        unsupported=counts["unsupported"],
+        errors=counts["error"],
         by_status=dict(counts),
         by_severity=dict(
             Counter(

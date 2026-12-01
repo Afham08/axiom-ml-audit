@@ -27,7 +27,7 @@ testpaths = ["tests"]
 
 
 [tool.setuptools.package-data]
-dataleak = ["benchmark.json"]
+dataleak = ["benchmark*.json"]
 
 [tool.ruff]
 target-version = "py312"

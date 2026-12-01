@@ -94,3 +94,14 @@ def test_cross_cell_location():
         3,
         "z=PCA().fit_transform(X)",
     )
+
+
+def test_independent_function():
+    from pathlib import Path
+
+    source = (
+        Path(__file__).parents[1] / "examples/independent_preprocessing.py"
+    ).read_text()
+    assert [(f.detector, f.evidence["line"]) for f in hits(source)] == [
+        ("static.before_split", 7)
+    ]

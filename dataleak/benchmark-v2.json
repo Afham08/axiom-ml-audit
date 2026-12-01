@@ -1,0 +1,540 @@
+{
+  "seed": 73,
+  "tp": 12,
+  "fp": 0,
+  "tn": 70,
+  "fn": 0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "cases": [
+    {
+      "scenario": "clean",
+      "detector": "evaluation.imbalance",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "clean",
+      "detector": "overlap.exact",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "clean",
+      "detector": "overlap.group",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "clean",
+      "detector": "overlap.time",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "clean",
+      "detector": "shift.distribution",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "clean",
+      "detector": "static.before_split",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "clean",
+      "detector": "static.test_fit",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "clean",
+      "detector": "target.association",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "target",
+      "detector": "evaluation.imbalance",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "target",
+      "detector": "overlap.exact",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "target",
+      "detector": "overlap.group",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "target",
+      "detector": "overlap.time",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "target",
+      "detector": "shift.distribution",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "target",
+      "detector": "static.before_split",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "target",
+      "detector": "static.test_fit",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "target",
+      "detector": "target.association",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "scenario": "duplicates",
+      "detector": "evaluation.imbalance",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "duplicates",
+      "detector": "overlap.exact",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "scenario": "duplicates",
+      "detector": "overlap.group",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "duplicates",
+      "detector": "overlap.time",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "duplicates",
+      "detector": "shift.distribution",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "duplicates",
+      "detector": "static.before_split",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "duplicates",
+      "detector": "static.test_fit",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "duplicates",
+      "detector": "target.association",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "preprocessing",
+      "detector": "evaluation.imbalance",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "preprocessing",
+      "detector": "overlap.exact",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "preprocessing",
+      "detector": "overlap.group",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "preprocessing",
+      "detector": "overlap.time",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "preprocessing",
+      "detector": "shift.distribution",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "preprocessing",
+      "detector": "static.before_split",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "scenario": "preprocessing",
+      "detector": "static.test_fit",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "preprocessing",
+      "detector": "target.association",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "selection",
+      "detector": "evaluation.imbalance",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "selection",
+      "detector": "overlap.exact",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "selection",
+      "detector": "overlap.group",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "selection",
+      "detector": "overlap.time",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "selection",
+      "detector": "shift.distribution",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "selection",
+      "detector": "static.before_split",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "scenario": "selection",
+      "detector": "static.test_fit",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "selection",
+      "detector": "target.association",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "imbalance",
+      "detector": "evaluation.imbalance",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "scenario": "imbalance",
+      "detector": "overlap.exact",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "imbalance",
+      "detector": "overlap.group",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "imbalance",
+      "detector": "overlap.time",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "imbalance",
+      "detector": "shift.distribution",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "scenario": "imbalance",
+      "detector": "static.before_split",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "imbalance",
+      "detector": "static.test_fit",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "imbalance",
+      "detector": "target.association",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "shift",
+      "detector": "evaluation.imbalance",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "shift",
+      "detector": "overlap.exact",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "shift",
+      "detector": "overlap.group",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "shift",
+      "detector": "overlap.time",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "shift",
+      "detector": "shift.distribution",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "scenario": "shift",
+      "detector": "static.before_split",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "shift",
+      "detector": "static.test_fit",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "shift",
+      "detector": "target.association",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "groups",
+      "detector": "evaluation.imbalance",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "groups",
+      "detector": "overlap.exact",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "groups",
+      "detector": "overlap.group",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "scenario": "groups",
+      "detector": "overlap.time",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "groups",
+      "detector": "shift.distribution",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "groups",
+      "detector": "static.before_split",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "groups",
+      "detector": "static.test_fit",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "groups",
+      "detector": "target.association",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "temporal",
+      "detector": "evaluation.imbalance",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "temporal",
+      "detector": "overlap.exact",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "temporal",
+      "detector": "overlap.group",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "temporal",
+      "detector": "overlap.time",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "scenario": "temporal",
+      "detector": "shift.distribution",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "scenario": "temporal",
+      "detector": "static.before_split",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "temporal",
+      "detector": "static.test_fit",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "temporal",
+      "detector": "target.association",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "test-misuse",
+      "detector": "evaluation.imbalance",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "test-misuse",
+      "detector": "overlap.exact",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "test-misuse",
+      "detector": "overlap.group",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "test-misuse",
+      "detector": "overlap.time",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "test-misuse",
+      "detector": "shift.distribution",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "test-misuse",
+      "detector": "static.before_split",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "test-misuse",
+      "detector": "static.test_fit",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "scenario": "test-misuse",
+      "detector": "target.association",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "prior_episode_outcome",
+      "detector": "target.association",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "scenario": "wrapped_test_fit",
+      "detector": "static.test_fit",
+      "expected": true,
+      "observed": true
+    }
+  ],
+  "experiments": {
+    "outcome_available": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0
+    },
+    "prediction_time_only": {
+      "accuracy": 0.73125,
+      "precision": 0.7560975609756098,
+      "recall": 0.7294117647058823,
+      "f1": 0.7425149700598802,
+      "roc_auc": 0.8029803921568627
+    },
+    "regression_proxy": {
+      "mae": 2.771856818147474e-16,
+      "rmse": 3.74888687223845e-16
+    },
+    "regression_clean": {
+      "mae": 0.7589646787552096,
+      "rmse": 0.9714662242184092
+    }
+  },
+  "elapsed_seconds": 0.6868847999994614,
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "packages": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1"
+    }
+  },
+  "limitation": "Synthetic labels cover this fixed detector subset only. Results do not estimate real-world accuracy."
+}

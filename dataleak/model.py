@@ -3,7 +3,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
 
-Status = Literal["detected", "suspected", "passed", "skipped", "error"]
+Status = Literal["detected", "suspected", "passed", "skipped", "unsupported", "error"]
 Severity = Literal["critical", "high", "medium", "low", "informational"]
 
 
@@ -12,6 +12,8 @@ class Options(BaseModel):
     task: Literal["classification", "regression"] = "classification"
     target: str | None = None
     exclude: list[str] = Field(default_factory=list)
+    returning_entities: bool = False
+    available_at_prediction: list[str] = Field(default_factory=list)
     identifier: str | None = None
     group: str | None = None
     time: str | None = None
@@ -42,6 +44,7 @@ class Finding(BaseModel):
 
 class Report(BaseModel):
     findings: list[Finding] = Field(default_factory=list)
+    coverage: dict[str, Any] = Field(default_factory=dict)
     profiles: dict[str, Any] = Field(default_factory=dict)
     comparisons: list[dict[str, Any]] = Field(default_factory=list)
     summary: dict[str, Any] = Field(default_factory=dict)

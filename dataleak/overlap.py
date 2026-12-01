@@ -6,12 +6,14 @@ from .model import Options, Report
 def overlap(train: pd.DataFrame, test: pd.DataFrame, opt: Options, r: Report) -> None:
     def record(rule, title, mask, cols, method):
         n = int(mask.sum())
+        expected = rule == "identifier" and opt.returning_entities
         r.record(
             "overlap." + rule,
             title,
-            "detected" if n else "passed",
-            "high" if n else "informational",
+            "detected" if n and not expected else "passed",
+            "high" if n and not expected else "informational",
             evidence={
+                "expected_repeated_entities": expected,
                 "test_rows": len(test),
                 "matching_rows": n,
                 "percent": round(100 * n / len(test), 3),

@@ -1,0 +1,333 @@
+{
+  "overall": {
+    "tp": 10,
+    "fp": 1,
+    "fn": 0,
+    "tn": 9,
+    "precision": 0.9090909090909091,
+    "recall": 1.0,
+    "f1": 0.9523809523809523,
+    "unsupported": 4,
+    "scored": 20
+  },
+  "per_detector": {
+    "static.before_split": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "tn": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unsupported": 0,
+      "scored": 5
+    },
+    "static.test_fit": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unsupported": 3,
+      "scored": 4
+    },
+    "static.cv": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unsupported": 0,
+      "scored": 2
+    },
+    "static.test_transform": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unsupported": 0,
+      "scored": 1
+    },
+    "target.association": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "tn": 1,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "unsupported": 0,
+      "scored": 3
+    },
+    "overlap.group": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unsupported": 0,
+      "scored": 1
+    },
+    "overlap.identifier": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1,
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "unsupported": 0,
+      "scored": 1
+    },
+    "overlap.exact": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unsupported": 0,
+      "scored": 1
+    },
+    "overlap.time": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "unsupported": 1,
+      "scored": 2
+    }
+  },
+  "cases": [
+    {
+      "case": "function-leak",
+      "detector": "static.before_split",
+      "expected": true,
+      "observed": true,
+      "coverage": "analyzed",
+      "rationale": "The scaler reads every row before the split.",
+      "origin": "agent-labeled development"
+    },
+    {
+      "case": "clean-function",
+      "detector": "static.before_split",
+      "expected": false,
+      "observed": false,
+      "coverage": "analyzed",
+      "rationale": "Only training rows fit the transformer.",
+      "origin": "agent-labeled development"
+    },
+    {
+      "case": "clean-method",
+      "detector": "static.test_fit",
+      "expected": false,
+      "observed": false,
+      "coverage": "analyzed",
+      "rationale": "The estimator receives the training output.",
+      "origin": "agent-labeled development"
+    },
+    {
+      "case": "method-leak",
+      "detector": "static.test_fit",
+      "expected": true,
+      "observed": true,
+      "coverage": "analyzed",
+      "rationale": "The second split output is held out.",
+      "origin": "agent-labeled development"
+    },
+    {
+      "case": "aliased-selector",
+      "detector": "static.before_split",
+      "expected": true,
+      "observed": true,
+      "coverage": "analyzed",
+      "rationale": "Alias and copy preserve selection lineage.",
+      "origin": "agent-labeled development"
+    },
+    {
+      "case": "overwrite",
+      "detector": "static.before_split",
+      "expected": false,
+      "observed": false,
+      "coverage": "analyzed",
+      "rationale": "The split uses an unrelated replacement.",
+      "origin": "agent-labeled development"
+    },
+    {
+      "case": "separate-locals",
+      "detector": "static.before_split",
+      "expected": false,
+      "observed": false,
+      "coverage": "analyzed",
+      "rationale": "Identical spellings belong to different functions.",
+      "origin": "agent-labeled development"
+    },
+    {
+      "case": "pipeline",
+      "detector": "static.cv",
+      "expected": false,
+      "observed": false,
+      "coverage": "analyzed",
+      "rationale": "CV receives the pipeline and raw inputs.",
+      "origin": "agent-labeled development"
+    },
+    {
+      "case": "precomputed-cv",
+      "detector": "static.cv",
+      "expected": true,
+      "observed": true,
+      "coverage": "analyzed",
+      "rationale": "All CV folds share an already fitted PCA.",
+      "origin": "agent-labeled development"
+    },
+    {
+      "case": "nested",
+      "detector": "static.test_transform",
+      "expected": true,
+      "observed": true,
+      "coverage": "analyzed",
+      "rationale": "A nested function transforms a held-out split with fit_transform.",
+      "origin": "agent-labeled development"
+    },
+    {
+      "case": "wrapper",
+      "detector": "static.test_fit",
+      "expected": true,
+      "observed": true,
+      "coverage": "analyzed",
+      "rationale": "A direct wrapper binds the holdout to the estimator fit input.",
+      "origin": "agent-labeled development"
+    },
+    {
+      "case": "dynamic",
+      "detector": "static.test_fit",
+      "expected": null,
+      "observed": false,
+      "coverage": "unsupported",
+      "rationale": "Runtime-selected attribute cannot establish a fit.",
+      "origin": "agent-labeled development"
+    },
+    {
+      "case": "conditional",
+      "detector": "static.test_fit",
+      "expected": null,
+      "observed": false,
+      "coverage": "unsupported",
+      "rationale": "Which branch supplies the training data is unknown.",
+      "origin": "agent-labeled development"
+    },
+    {
+      "case": "digits-full",
+      "detector": "static.test_fit",
+      "expected": false,
+      "observed": false,
+      "coverage": "unsupported",
+      "rationale": "Direct inspection: clf.fit uses X_train and y_train. X_test goes to predict.",
+      "origin": "external tutorial; agent-labeled"
+    },
+    {
+      "case": "digits-fit-excerpt",
+      "detector": "static.test_fit",
+      "expected": false,
+      "observed": false,
+      "coverage": "analyzed",
+      "rationale": "Direct inspection: clf.fit uses X_train and y_train. X_test goes to predict.",
+      "origin": "external tutorial; agent-labeled"
+    },
+    {
+      "case": "history",
+      "detector": "target.association",
+      "expected": false,
+      "observed": false,
+      "coverage": "analyzed",
+      "rationale": "The simulated prior event is available before prediction.",
+      "origin": "agent-labeled development"
+    },
+    {
+      "case": "target-copy",
+      "detector": "target.association",
+      "expected": true,
+      "observed": true,
+      "coverage": "analyzed",
+      "rationale": "A copied outcome remains a proxy even under an availability declaration.",
+      "origin": "agent-labeled development"
+    },
+    {
+      "case": "legitimate-predictor",
+      "detector": "target.association",
+      "expected": false,
+      "observed": true,
+      "coverage": "analyzed",
+      "rationale": "The known-at-inference measurement defines the outcome by threshold; high predictive power is legitimate.",
+      "origin": "agent-labeled development"
+    },
+    {
+      "case": "group-overlap",
+      "detector": "overlap.group",
+      "expected": true,
+      "observed": true,
+      "coverage": "analyzed",
+      "rationale": "Declared grouping units recur in test.",
+      "origin": "agent-labeled development"
+    },
+    {
+      "case": "returning-entities",
+      "detector": "overlap.identifier",
+      "expected": false,
+      "observed": false,
+      "coverage": "analyzed",
+      "rationale": "Returning entities are the intended cohort.",
+      "origin": "agent-labeled development"
+    },
+    {
+      "case": "duplicates",
+      "detector": "overlap.exact",
+      "expected": true,
+      "observed": true,
+      "coverage": "analyzed",
+      "rationale": "All three labeled test rows match, including a missing feature.",
+      "origin": "agent-labeled development"
+    },
+    {
+      "case": "later",
+      "detector": "overlap.time",
+      "expected": false,
+      "observed": false,
+      "coverage": "analyzed",
+      "rationale": "All test records postdate the training cutoff.",
+      "origin": "agent-labeled development"
+    },
+    {
+      "case": "concurrent",
+      "detector": "overlap.time",
+      "expected": true,
+      "observed": true,
+      "coverage": "analyzed",
+      "rationale": "Tests coincide with the training cutoff.",
+      "origin": "agent-labeled development"
+    },
+    {
+      "case": "missing-dates",
+      "detector": "overlap.time",
+      "expected": null,
+      "observed": false,
+      "coverage": "unsupported",
+      "rationale": "Missing dates cannot establish ordering.",
+      "origin": "agent-labeled development"
+    }
+  ],
+  "elapsed_seconds": 0.32891530000051716
+}

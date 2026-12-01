@@ -38,6 +38,8 @@ def main():
         choices=["unspecified", "random", "chronological", "grouped"],
         default="unspecified",
     )
+    a.add_argument("--returning-entities", action="store_true")
+    a.add_argument("--available-at-prediction", action="append", default=[])
     a.add_argument("--reported", type=float)
     for option in ("alpha", "association", "shift_effect"):
         a.add_argument(
@@ -100,6 +102,10 @@ def main():
             print(
                 f"{report.summary['completed']} checks completed, {report.summary['skipped']} skipped"
             )
+            if source_coverage := report.coverage.get("source"):
+                print(
+                    f"Source coverage: {source_coverage['state']}, {source_coverage['recognized_calls']} recognized calls"
+                )
             for f in report.findings:
                 if f.status in ("suspected", "detected"):
                     print(

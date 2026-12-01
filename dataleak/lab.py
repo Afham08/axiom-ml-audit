@@ -33,7 +33,7 @@ SCENARIOS = {
     "temporal": "overlap.time",
     "test-misuse": "static.test_fit",
 }
-RESULT_PATH = Path(__file__).with_name("benchmark.json")
+RESULT_PATH = Path(__file__).with_name("benchmark-v2.json")
 SOURCES = {
     "clean": "X_train,X_test,y_train,y_test=train_test_split(X,y)\nmodel=make_pipeline(StandardScaler(),LogisticRegression())\nmodel.fit(X_train,y_train)\nscore=model.score(X_test,y_test)",
     "preprocessing": "from sklearn.preprocessing import StandardScaler\nfrom sklearn.model_selection import train_test_split\nX = StandardScaler().fit_transform(X)\nX_train,X_test = train_test_split(X)",

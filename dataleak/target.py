@@ -21,12 +21,16 @@ def associations(df: pd.DataFrame, opt: Options, r: Report) -> None:
         x, t = pair[c], pair[opt.target]
         evidence: dict[str, Any] = {}
         reasons = []
+        if c in opt.available_at_prediction:
+            evidence["availability"] = "Declared available at prediction time"
         if (
             opt.target.lower() in c.lower().split("_")
             or (len(opt.target) >= 4 and opt.target.lower() in c.lower())
             or "outcome" in c.lower()
         ):
-            reasons.append("target-related name")
+            evidence["name_hint"] = (
+                "Check when this feature becomes available relative to the prediction."
+            )
         if len(x) < 12 or x.nunique() < 2 or t.nunique() < 2:
             r.record(
                 "target.association",
@@ -125,5 +129,5 @@ def associations(df: pd.DataFrame, opt: Options, r: Report) -> None:
             method="Seeded complete-pair sample, association statistics and 70/30 single-feature evaluation.",
             correction="Verify when this feature becomes available relative to the prediction.",
             limit="Association cannot establish provenance. Random holdout assumes independent rows.",
-            confidence="low" if reasons == ["target-related name"] else "medium",
+            confidence="medium",
         )
