@@ -54,6 +54,7 @@ def scan(name: str, data: bytes, opt: Options, r: Report) -> None:
     aliases: dict[str, str] = {}
     roles: dict[str, str] = {}
     origins: dict[str, list[tuple[str, ast.Call, str]]] = {}
+    fitted: dict[str, tuple[str, ast.Call, str, str]] = {}
     limit = "Straight-line assignments and recognizable calls only. Notebook cell order may differ from execution order."
     locations: dict[ast.AST, tuple[int | None, str]] = {}
     for cell, code in cells:
@@ -142,6 +143,14 @@ def scan(name: str, data: bytes, opt: Options, r: Report) -> None:
                     call.func.value if isinstance(call.func, ast.Attribute) else None
                 )
                 owner = symbol(receiver)
+                if (
+                    fn == "transform"
+                    and isinstance(receiver, ast.Name)
+                    and isinstance(first, ast.Name)
+                ):
+                    fit = fitted.get(receiver.id)
+                    if fit and fit[3] == first.id:
+                        inherited.append(fit[:3])
                 if fn == "train_test_split":
                     if isinstance(dest, (ast.Tuple, ast.List)):
                         for i, out in enumerate(dest.elts):
@@ -196,6 +205,13 @@ def scan(name: str, data: bytes, opt: Options, r: Report) -> None:
                         )
                     )
                 if fn == "fit" and owner in TRANSFORMS and isinstance(first, ast.Name):
+                    if isinstance(receiver, ast.Name):
+                        fitted[receiver.id] = (
+                            "before_split",
+                            call,
+                            f"{owner}.fit on {first.id}",
+                            first.id,
+                        )
                     origins.setdefault(first.id, []).append(
                         ("before_split", call, f"{owner}.fit on {first.id}")
                     )
@@ -204,6 +220,7 @@ def scan(name: str, data: bytes, opt: Options, r: Report) -> None:
                     if isinstance(out, ast.Name):
                         origins[out.id] = list(inherited)
             if isinstance(dest, ast.Name):
+                fitted.pop(dest.id, None)
                 original = symbol(val)
                 provenance = inherited or list(origins.get(getattr(val, "id", ""), []))
                 value_role = role(val)

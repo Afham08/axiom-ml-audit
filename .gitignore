@@ -13,3 +13,5 @@ frontend/.prettier-cache
 *.sqlite*
 .env
 
+
+build/

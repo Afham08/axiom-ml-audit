@@ -73,3 +73,24 @@ def test_untrusted_code_is_inert(tmp_path):
     marker = tmp_path / "executed"
     hits(f"open({str(marker)!r},'w').close()")
     assert not marker.exists()
+
+
+def test_separate_fit_transform():
+    src = "s=StandardScaler()\ns.fit(X)\nz=s.transform(X)\na,b=train_test_split(z)"
+    assert hits(src)[0].evidence["line"] == 2
+
+
+def test_cross_cell_location():
+    cells = [
+        nbformat.v4.new_code_cell("# first cell\n\nz=PCA().fit_transform(X)"),
+        nbformat.v4.new_code_cell("a,b=train_test_split(z)"),
+    ]
+    src = nbformat.writes(nbformat.v4.new_notebook(cells=cells)).encode()
+    f = next(
+        f for f in audit(source=("x.ipynb", src)).findings if f.status == "suspected"
+    )
+    assert (f.evidence["cell"], f.evidence["line"], f.evidence["snippet"]) == (
+        1,
+        3,
+        "z=PCA().fit_transform(X)",
+    )
