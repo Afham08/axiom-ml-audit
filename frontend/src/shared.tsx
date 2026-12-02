@@ -19,7 +19,7 @@ export function useLoad<T>(path: string, revision = 0) {
 export function Wait({ error }: { error?: string }) {
   return (
     <p role="status" className="notice">
-      {error || "Loading local recordsâ€¦"}
+      {error || "Loading local records…"}
     </p>
   );
 }

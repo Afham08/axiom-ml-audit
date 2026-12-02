@@ -140,6 +140,7 @@ class Flow:
                     isinstance(k, ast.Constant) and k.value == self.opt.target
                     for k in node.slice.elts
                 ):
+                    self.checks += 1
                     self.emit(
                         "target_input",
                         self.site(node, scope),
@@ -186,7 +187,19 @@ class Flow:
                 if fn == "train_test_split"
                 else [args[1] if len(args) > 1 else kw.get("X", Value())]
             )
+            # A separate scaler.fit(X) may be followed by splitting the original X.
+            # Compare lexical value identities, so a reassignment breaks the link.
+            self.spend(len(candidates) * len(self.fits))
             for v in candidates:
+                for fitted_input, origin in self.fits.values():
+                    if fitted_input is v and fn == "train_test_split":
+                        self.emit(
+                            "before_split",
+                            origin.site,
+                            "Transformer fitted on data later split",
+                            origin.description,
+                            site,
+                        )
                 if v.origin:
                     origin = v.origin
                     self.emit(
@@ -211,7 +224,13 @@ class Flow:
             "predict",
         }:
             self.checks += 1
-            if fn == "fit" and any(v.role == "test" for v in [*args, *kw.values()]):
+            if fn == "fit" and any(
+                v.role == "test"
+                for v in [
+                    *args[:2],
+                    *(v for key, v in kw.items() if key in {"X", "x", "y"}),
+                ]
+            ):
                 self.emit(
                     "test_fit", site, "Test partition used in fit", receiver.symbol
                 )
@@ -287,7 +306,10 @@ class Flow:
         ):
             return None
         params = tuple(a.arg for a in node.args.posonlyargs + node.args.args)
-        arguments = [*call.args, *(k.value for k in call.keywords)]
+        arguments = [
+            *call.args[:2],
+            *(k.value for k in call.keywords if k.arg in {"X", "x", "y"}),
+        ]
         if not all(isinstance(a, ast.Name) and a.id in params for a in arguments):
             return None
         return Wrapper(

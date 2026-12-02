@@ -30,7 +30,7 @@ export function Overview() {
               ],
               [
                 "Supported detectors",
-                registry.data ? Object.keys(registry.data).length : "â€”",
+                registry.data ? Object.keys(registry.data).length : "—",
               ],
             ]}
           />
@@ -43,7 +43,7 @@ export function Overview() {
                 <p>
                   Analyze a dataset or source file, or try a reproducible demo.
                 </p>
-                <a href="#lab">Open demo laboratory â†’</a>
+                <a href="#lab">Open demo laboratory →</a>
               </div>
             ) : (
               data.map((a) => (
@@ -82,7 +82,7 @@ function Recent({ id }: { id: string }) {
                 <span className={"tag " + f.severity}>{f.severity}</span>
               </div>
             ))}
-          <a href={"#audit/" + id}>Inspect report â†’</a>
+          <a href={"#audit/" + id}>Inspect report →</a>
         </>
       ) : (
         <Wait error={error} />

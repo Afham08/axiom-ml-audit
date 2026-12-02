@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager, closing
 from datetime import UTC, datetime
 from pathlib import Path
 from threading import BoundedSemaphore
+from typing import Literal
 from uuid import uuid4
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -16,6 +17,7 @@ from starlette.datastructures import Headers
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .engine import audit
+from .html_report import render_html
 from .ingest import MAX_BYTES, read_table
 from .lab import RESULT_PATH, SCENARIOS, experiments, run_demo
 from .model import Options
@@ -237,10 +239,16 @@ def findings(uid: str):
 
 
 @app.get("/api/audits/{uid}/report")
-def export(uid: str):
+def export(uid: str, format: Literal["json", "html"] = "json"):
     row = lookup(uid)
     if row["status"] != "completed":
         raise HTTPException(409, "Report unavailable.")
+    if format == "html":
+        return Response(
+            render_html(json.loads(row["report"])),
+            media_type="text/html",
+            headers={"Content-Disposition": f'attachment; filename="audit-{uid}.html"'},
+        )
     return Response(
         row["report"],
         media_type="application/json",
@@ -282,3 +290,10 @@ def benchmarks():
     if not RESULT_PATH.is_file():
         raise HTTPException(404, "Benchmark snapshot unavailable.")
     return json.loads(RESULT_PATH.read_text(encoding="utf8"))
+
+
+@app.get("/api/benchmarks/expanded")
+def expanded_benchmarks():
+    return json.loads(
+        RESULT_PATH.with_name("benchmark-expanded.json").read_text(encoding="utf8")
+    )

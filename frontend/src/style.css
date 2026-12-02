@@ -324,3 +324,44 @@ th {
     padding: 10px 15px;
   }
 }
+
+.measurements {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 0.7rem 1.2rem;
+  margin: 1rem 0;
+}
+.measurements dt {
+  font-size: 0.8rem;
+  color: #50675e;
+  text-transform: capitalize;
+}
+.measurements dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+progress {
+  width: min(100%, 32rem);
+  height: 0.75rem;
+  accent-color: #258477;
+}
+.source {
+  border-left: 3px solid #398776;
+  background: #edf4ef;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.source strong {
+  color: #1a5b88;
+}
+caption {
+  text-align: left;
+  padding: 0.7rem 0;
+  font-weight: 600;
+}
+@media (min-width: 1400px) {
+  article {
+    max-width: 1380px;
+  }
+}

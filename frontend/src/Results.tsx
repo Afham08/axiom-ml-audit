@@ -8,7 +8,8 @@ import {
   YAxis,
   Tooltip,
 } from "recharts";
-import { useLoad, Wait, Stats, Json } from "./shared";
+import { Evidence, Measurements, ShiftEvidence } from "./Evidence";
+import { useLoad, Wait, Stats } from "./shared";
 import { api, type Detail, type Profile, type Report } from "./types";
 const sev = ["critical", "high", "medium", "low", "informational"];
 function Explorer({ r }: { r: Report }) {
@@ -55,9 +56,14 @@ function Explorer({ r }: { r: Report }) {
         {Object.entries(p.columns).map(([name, info]) => (
           <details key={name}>
             <summary>
-              {name} Â· {String(info.dtype)} Â· {String(info.missing)} missing
+              {name} · {String(info.dtype)} · {String(info.missing)} missing
             </summary>
-            <Json value={info} />
+            <progress
+              aria-label={"Missing share for " + name}
+              value={Number(info.missing)}
+              max={p.rows}
+            />
+            <Measurements data={info} />
           </details>
         ))}
       </section>
@@ -84,7 +90,7 @@ function Explorer({ r }: { r: Report }) {
                         "rgba(47,145,126," + Math.abs(row[k] || 0) * 0.45 + ")",
                     }}
                   >
-                    {row[k]?.toFixed(2) ?? "â€”"}
+                    {row[k]?.toFixed(2) ?? "—"}
                   </td>
                 ))}
               </tr>
@@ -93,14 +99,14 @@ function Explorer({ r }: { r: Report }) {
         </table>
       </section>
       <section>
-        <h2>Trainâ€“test comparisons</h2>
+        <h2>Train–test comparisons</h2>
         {r.comparisons.length === 0 && (
           <p>No paired distributions available.</p>
         )}
         {r.comparisons.map((i) => (
           <details key={String(i.column)}>
             <summary>{String(i.column)}</summary>
-            <Json value={i} />
+            <ShiftEvidence data={i} />
           </details>
         ))}
         {r.findings
@@ -110,7 +116,7 @@ function Explorer({ r }: { r: Report }) {
           .map((f) => (
             <details key={f.id}>
               <summary>{f.title}</summary>
-              <Json value={f.evidence} />
+              <Evidence f={f} />
             </details>
           ))}
       </section>
@@ -140,6 +146,14 @@ export function Results({ id }: { id: string }) {
           <h1>{data.name}</h1>
         </div>
         {data.status === "completed" && (
+          <a
+            className="secondary"
+            href={"/api/audits/" + id + "/report?format=html"}
+          >
+            HTML report
+          </a>
+        )}
+        {data.status === "completed" && (
           <a className="secondary" href={"/api/audits/" + id + "/report"}>
             <Download size={16} />
             JSON report
@@ -155,6 +169,57 @@ export function Results({ id }: { id: string }) {
               ["High severity", data.report.summary.by_severity?.high || 0],
             ]}
           />
+          <section aria-label="Coverage">
+            <h2>Audit coverage</h2>
+            {data.report.coverage ? (
+              <>
+                <p>
+                  {data.report.coverage.source
+                    ? "Source " +
+                      data.report.coverage.source.state +
+                      " · " +
+                      data.report.coverage.source.recognized_calls +
+                      " recognized calls across " +
+                      data.report.coverage.source.blocks +
+                      " inspected blocks."
+                    : "Source analysis requires an uploaded script or notebook."}
+                </p>
+                {data.report.coverage.source?.reasons.map((x) => (
+                  <p key={x.reason}>
+                    {x.reason} · {x.scope}, line {x.line}
+                  </p>
+                ))}
+              </>
+            ) : (
+              <p>
+                Detailed coverage was unavailable when this audit was saved.
+              </p>
+            )}
+            {data.report.findings.filter((f) =>
+              ["skipped", "error", "unsupported"].includes(f.status),
+            ).length > 0 && (
+              <details>
+                <summary>
+                  Skipped, unsupported and failed checks (
+                  {
+                    data.report.findings.filter((f) =>
+                      ["skipped", "error", "unsupported"].includes(f.status),
+                    ).length
+                  }
+                  )
+                </summary>
+                {data.report.findings
+                  .filter((f) =>
+                    ["skipped", "error", "unsupported"].includes(f.status),
+                  )
+                  .map((f) => (
+                    <p key={f.id}>
+                      <b>{f.detector}</b> · {f.status} · {f.title}
+                    </p>
+                  ))}
+              </details>
+            )}
+          </section>
           <div className="tabs">
             {["Findings", "Dataset explorer"].map((k) => (
               <button aria-pressed={tab === k} onClick={() => T(k)} key={k}>
@@ -174,6 +239,8 @@ export function Results({ id }: { id: string }) {
                     "all",
                     "passed",
                     "skipped",
+                    "unsupported",
+                    "error",
                     "detected",
                     "suspected",
                   ].map((k) => (
@@ -181,6 +248,25 @@ export function Results({ id }: { id: string }) {
                   ))}
                 </select>
               </label>
+              {filter === "issues" &&
+                !data.report.findings.some((f) =>
+                  ["suspected", "detected"].includes(f.status),
+                ) && (
+                  <p className="notice">
+                    {data.report.summary.completed
+                      ? "No issues detected in the completed checks."
+                      : "No checks completed with a finding or pass."}
+                  </p>
+                )}
+              {data.report.findings.some(
+                (f) =>
+                  f.detector === "overlap.exact" && f.status === "detected",
+              ) && (
+                <p>
+                  Feature and full-row overlap can describe the same records.
+                  Their counts overlap.
+                </p>
+              )}
               {sev.map((level) => {
                 const rows = data.report.findings.filter(
                   (f) =>
@@ -194,7 +280,7 @@ export function Results({ id }: { id: string }) {
                   rows.length > 0 && (
                     <section key={level}>
                       <h2 className="capitalize">
-                        {level} Â· {rows.length}
+                        {level} · {rows.length}
                       </h2>
                       {rows.map((f) => (
                         <details key={f.id}>
@@ -202,10 +288,10 @@ export function Results({ id }: { id: string }) {
                             {f.title} <small>{f.columns.join(", ")}</small>
                           </summary>
                           <small>
-                            {f.detector} Â· {f.status} Â· {f.confidence}{" "}
+                            {f.detector} · {f.status} · {f.confidence}{" "}
                             confidence
                           </small>
-                          <Json value={f.evidence} />
+                          <Evidence f={f} />
                           <h3>Suggested correction</h3>
                           <p>{f.correction}</p>
                           <h3>Method and limitations</h3>
@@ -223,7 +309,7 @@ export function Results({ id }: { id: string }) {
           )}
         </>
       ) : (
-        <p>Audit status Â· {data.status}</p>
+        <p>Audit status · {data.status}</p>
       )}
       <button className="secondary" onClick={remove}>
         Delete audit

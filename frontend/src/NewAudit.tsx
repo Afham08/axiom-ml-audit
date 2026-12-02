@@ -12,7 +12,9 @@ export function NewAudit() {
       if (v instanceof File) {
         if (v.size) body.set(k, v);
       } else if (v.trim())
-        options[k] = k === "exclude" ? v.split(",").map((s) => s.trim()) : v;
+        options[k] = ["exclude", "available_at_prediction"].includes(k)
+          ? v.split(",").map((s) => s.trim())
+          : v;
     }
     body.set("options", JSON.stringify(options));
     setBusy(true);
@@ -44,11 +46,15 @@ export function NewAudit() {
               <input type="file" name={id} accept={accept} />
             </label>
           ))}
-          <small>8 MiB per dataset Â· 512 KiB source</small>
+          <small>8 MiB per dataset · 512 KiB source</small>
         </section>
         <section>
           <h2>Evaluation design</h2>
           <div className="grid">
+            <label>
+              <input type="checkbox" name="returning_entities" value="true" />
+              Returning identifiers are expected
+            </label>
             <label>
               Split design
               <select name="split">
@@ -71,6 +77,10 @@ export function NewAudit() {
               ["group", "Group column"],
               ["time", "Time column (chronological split)"],
               ["exclude", "Excluded columns (comma-separated)"],
+              [
+                "available_at_prediction",
+                "Known prediction-time columns (comma-separated)",
+              ],
               ["metric", "Reported metric (accuracy, mae or rmse)"],
               ["prediction", "Test prediction column"],
               ["reported", "Reported metric value"],
@@ -83,7 +93,7 @@ export function NewAudit() {
           </div>
         </section>
         {error && <p role="alert">{error}</p>}
-        <button disabled={busy}>{busy ? "Analyzingâ€¦" : "Run audit"}</button>
+        <button disabled={busy}>{busy ? "Analyzing…" : "Run audit"}</button>
       </form>
     </>
   );

@@ -32,6 +32,15 @@ export type Profile = {
   classes: Record<string, number>;
 };
 export type Report = {
+  coverage?: {
+    source?: {
+      state: string;
+      blocks: number;
+      recognized_calls: number;
+      reasons: { reason: string; scope: string; line: number }[];
+    };
+    missing_inputs?: string[];
+  };
   summary: Summary;
   findings: Finding[];
   profiles: Record<string, Profile>;

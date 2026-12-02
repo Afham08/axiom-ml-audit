@@ -1,6 +1,8 @@
 """Conservative straight-line provenance tracking. Uploaded code is syntax only."""
 
 import ast
+import io
+import tokenize
 from pathlib import Path
 
 import nbformat
@@ -34,8 +36,14 @@ def scan(name: str, data: bytes, opt: Options, r: Report) -> None:
     total = 0
     for cell, code in cells:
         try:
+            # Bound expression length before the CPython AST builder recurses.
+            length = 0
+            for token in tokenize.generate_tokens(io.StringIO(code).readline):
+                length = 0 if token.type == tokenize.NEWLINE else length + 1
+                if length > 500:
+                    raise ValueError("Source exceeds logical statement length limit.")
             tree = ast.parse(code)
-        except (SyntaxError, RecursionError) as exc:
+        except (SyntaxError, RecursionError, tokenize.TokenError) as exc:
             if suffix == ".py":
                 raise ValueError("Invalid Python syntax or nesting depth.") from exc
             r.record(
@@ -70,7 +78,7 @@ def scan(name: str, data: bytes, opt: Options, r: Report) -> None:
             method="Scope and call inventory.",
             limit=LIMIT,
         )
-    elif not flow.seen:
+    if flow.checks and not flow.seen:
         r.record(
             "static.patterns",
             "No supported source pattern matched",

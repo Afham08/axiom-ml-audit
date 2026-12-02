@@ -37,3 +37,31 @@ def test_wrapped_fit_train_negative():
         )
     )
     assert all(f.status != "suspected" for f in r.findings)
+
+
+def test_partial_has_completed_and_unsupported_records():
+    report = audit(source=("part.py", b"m.fit(X_train, y_train)\ncustom_callback()"))
+    assert report.coverage["source"]["state"] == "partial"
+    assert {(f.detector, f.status) for f in report.findings} >= {
+        ("static.patterns", "passed"),
+        ("static.coverage", "unsupported"),
+    }
+
+
+def test_logical_statement_limit():
+    with pytest.raises(ValueError, match="statement length"):
+        audit(source=("large.py", ("x=[" + "1," * 300 + "]").encode()))
+
+
+def test_full_fit_then_split_of_original_input():
+    report = audit(
+        source=(
+            "original.py",
+            b"def build(X):\n s=StandardScaler()\n s.fit(X)\n a,b=train_test_split(X)\n s.transform(b)",
+        )
+    )
+    assert [
+        f.evidence["line"]
+        for f in report.findings
+        if f.detector == "static.before_split"
+    ] == [3]
