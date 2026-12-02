@@ -14,13 +14,12 @@
 
 **Why can a new category yield a shift warning without a p-value?** Rare counts invalidate the chi-square approximation. JS divergence still measures descriptive separation on the combined support. A large effect merits inspection, with sample sizes shown in evidence.
 
-**What does the benchmark's false positive teach you?** A column named prior_outcome can be legitimate historical context. The name heuristic cannot infer which event the label describes. The warning stays low confidence and calls for checking availability time.
+**What does the benchmark's false positive teach you?** A column named prior_outcome can be legitimate historical context. The name heuristic cannot infer which event the label describes. V2 records a naming hint and lets statistical or structural evidence determine whether an alert is warranted.
 
-**What does the false negative teach you?** static.scan follows simple assignments within module-level execution. A helper that receives test records and calls fit inside its function body falls outside its model. Interprocedural summaries would improve coverage while adding aliasing and control-flow complexity.
+**What does the false negative teach you?** V1 skipped every function body. V2 follows lexical assignments and summarizes direct single-fit wrappers. Dynamic dispatch and more complex call graphs can still conceal test use.
 
 **Why use one SQLite row per audit?** A report is immutable after completion and retrieved as a unit. A JSON payload plus separate summary keeps retrieval simple and allows atomic lifecycle transitions. Searching all evidence across millions of reports would motivate a different schema.
 
 **What prevents uploaded notebooks from training models?** The ingestion path parses notebook JSON, reads code-cell text and passes it to ast.parse. Trusted lab functions live in package code and accept a fixed scenario name. Uploaded scripts never become importable modules or subprocess commands.
 
 **How would you validate a detector change?** Add positive and negative cases mirroring realistic data flow, run Pytest, inspect per-case benchmark differences, and compare the report in the browser. Hold out independent projects before estimating external accuracy. Timing should be measured separately on multiple input sizes when making scaling claims.
-

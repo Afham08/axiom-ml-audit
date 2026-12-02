@@ -28,3 +28,21 @@ Started from an empty workspace. Local interpreter is Python 3.14 on Windows. Se
 Docker is unavailable on this machine. GitHub Actions is configured; no remote was created or pushed. Light theme only. History displays the most recent 100 records. CSV inference, abbreviated category summaries, exact-only duplicate detection, limited AST scope and sparse-data statistics constrain interpretation. Source-only audits cannot recover dataset properties. The random single-feature probe skips declared time/group designs. The benchmark covers selected detector IDs, and most scenarios show detector evidence without separate fitted-model comparisons.
 
 For a next validation milestone, collect an independently labeled corpus of real ML workflows with feature availability and split intent recorded before inspecting alerts. Evaluate abstentions and false positives per detector and domain. Add group-aware and forward-only predictive probes with dedicated negative controls.
+
+## V2 handover — 2026-12-02
+
+Starting point: clean checkout at dc23ae4. Reproduced 54 Python tests, 3 desktop/mobile browser workflows and 11 TP, 69 TN, 1 FP, 1 FN before modifying the detector. The independently supplied function was saved verbatim in examples/independent_preprocessing.py. The regression test first failed with an empty findings list. V1 returned immediately on function/class definitions and then reported a successful no-match check.
+
+The revised scanner tracks ordered lexical bindings and original evidence locations, checks function/method bodies, and summarizes simple direct fit wrappers. Unsupported flow and partial analysis have explicit coverage. Prediction-time declarations, descriptive name hints and returning-entity intent augment the dataset checks. Old saved reports and the historical benchmark remain readable.
+
+The V2 UI presents structured evidence, highlighted source, missingness and overlap bars, per-feature profiles, measured demo comparisons, expanded validation, clean states and coverage. Corrected literal mojibake in React source was the encoding fix. The API and downloaded JSON retained valid Unicode. The standalone HTML export escapes untrusted text and includes a sensitivity notice.
+
+Final verification on Windows/Python 3.12.16:
+- 76 Python tests passed in 5.71 seconds. One upstream test-client deprecation warning remains.
+- Six Edge workflows passed in 20.8 seconds at 390px and 1280px. A preceding run lost its local test server during concurrent build/verification; the isolated rerun passed without changing an assertion.
+- Ruff and mypy passed across the analysis package. TypeScript/Vite built successfully. uv verified the lock and built an offline wheel. Wheel inspection confirmed both revised snapshots, the historical snapshot and the report/analyzer modules.
+- The unchanged original suite scored 12 TP, 70 TN, 0 FP, 0 FN. Expanded evaluation scored 10 TP, 9 TN, 1 FP and 0 FN with four abstentions. Both per-case ledgers reproduced on the final code.
+- CLI verification of the reported example returned static.before_split, four recognized source calls and three skipped dataset families. The final dashboard returned HTTP 200, its proxied health check returned ok, and the expanded benchmark endpoint returned the measured counts.
+- Docker was unavailable. CI configuration remains in the checkout; hosted CI was not executed. Publication, remote pushes and independent human labeling remain outside this local verification.
+
+Before publication, independently review labels on additional real workflows, include examples that exercise abstention, and run the packaged Docker and CI workflows on supported runners. BENCHMARKS.md documents the external tutorial, metrics and denominators. ALGORITHMS.md documents unsupported analysis and resource bounds.

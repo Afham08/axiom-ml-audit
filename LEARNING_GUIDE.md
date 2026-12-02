@@ -45,7 +45,7 @@ The exercises below pair each concept with a small example, its implementation b
 |---|---|---|
 | Python AST | Parsing model.fit(x,y) yields a Call with an Attribute named fit and two Name arguments. Parsing alone cannot establish runtime types. | `static.py::scan`. Why is executing a notebook unnecessary for this rule? |
 | Static analysis | Recognize fit_transform(X_test) directly in a code cell and report its original line. A wrapper may hide the same call. | `static.py::scan`. Which result would require actual runtime provenance? |
-| Data flow | a,b=train_test_split(X) assigns b a test role. Passing b to model.fit triggers a concern even when its name is uninformative. | `static.py::scan` tracks role, origin and alias dictionaries. What happens across an unmodeled function boundary? |
+| Data flow | a,b=train_test_split(X) assigns b a test role. Passing b to model.fit triggers a concern even when its name is uninformative. | `source_flow.py::Flow.block` tracks lexical bindings, roles and origins. What happens across an unmodeled function boundary? |
 | REST and FastAPI | POST multipart data to create an audit, GET the returned ID to inspect it, DELETE it to remove its stored report. | `api.py::create`, `detail`, `delete`. Why does the browser need to handle HTTP 422 and 429 differently? |
 | Persistence | A running record exists while the request is computing. The completed report and summary must be committed in one transaction. | `api.py::execute` and `lifespan`. What state survives a crash between these transactions? |
 | Frontend/backend communication | The new-audit form sends File objects and serialized options. React then loads the returned ID and renders escaped evidence. | `frontend/src/NewAudit.tsx::NewAudit`, `types.ts::api`, `Results.tsx::Results`. Why download the stored report rather than recalculating it on every click? |
@@ -55,5 +55,14 @@ The exercises below pair each concept with a small example, its implementation b
 
 ## A practice investigation
 
-Export the duplicates fixture using the README command. Before running the audit, predict both the number of contaminated test rows and their percentage. The generator places 32 training rows into 160 test positions, so the expected result is 20%. Next, drop the target column from the test file and rerun. Explain which checks can still establish overlap and which kinds of conflict now lack evidence. Finish by comparing the prior-outcome false positive and the wrapper false negative in BENCHMARKS.md. Propose one extra piece of metadata that would help decide each case.
+Export the duplicates fixture using the README command. Before running the audit, predict both the number of contaminated test rows and their percentage. The generator places 32 training rows into 160 test positions, so the expected result is 20%. Next, drop the target column from the test file and rerun. Explain which checks can still establish overlap and which kinds of conflict now lack evidence. Finish by comparing the historical V1 prior-outcome false positive and wrapper false negative in BENCHMARKS.md. Propose one extra piece of metadata that would help decide each case.
 
+## Trace the independently reported function
+
+Open `examples/independent_preprocessing.py` beside `dataleak/source_flow.py`. In V1, the visitor returned immediately on FunctionDef, so it never saw the estimator or its inputs. The no-match fallback still recorded a pass. The exact example was added as a red regression before changing the implementation.
+
+1. Follow `Flow.block` as it enters train_model. X and y are local parameters. A neighboring function can use the same names independently.
+2. Follow `Flow.value` through the StandardScaler constructor and scaler.fit_transform(X). The assignment replaces local X with a value carrying the line-7 transformation origin. The next train_test_split reads that binding before assigning its four outputs.
+3. Inspect `Flow.emit`. The finding points to the line that learned from the data. The downstream split explains why fitting there matters. The final training fit and held-out score use their respective roles.
+4. In the wrapper fixture, trace the parameter passed to estimator.fit back to the caller. `Flow.wrapper` handles this simple direct call. Replacing it with runtime dispatch loses that evidence; look for an unsupported or partial coverage record.
+5. Compare precision, recall and abstentions in BENCHMARKS.md. A legitimate feature can predict an outcome strongly. A script that cannot be analyzed must be counted separately before interpreting those rates.

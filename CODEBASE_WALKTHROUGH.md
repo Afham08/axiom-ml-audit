@@ -13,3 +13,6 @@
 
 The overview, documentation and laboratory screens live in separate files under frontend/src. The startup script is frontend/src/main.tsx. The table layout, thresholds and supported patterns are described in ALGORITHMS.md. To extend the engine, add a detector with a positive fixture, a plausible negative control and an explicit missing-input behavior, then register its description in the API catalog.
 
+## V2 reading path
+
+Follow the scanner into `source_flow.py::Flow.block`, `value`, `wrapper` and `coverage`. Compare the original file with `tests/test_static.py::test_independent_function`. Then open `frontend/src/Evidence.tsx` and `dataleak/html_report.py::render_html` to trace one stored finding to browser and downloadable views. Run `python -m validation.run` from the checkout and inspect the expectations and rationales in `validation/run.py`. The packaged snapshots are benchmark-v2.json and benchmark-expanded.json; benchmark.json is the historical V1 measurement.

@@ -43,3 +43,8 @@ GET health, detectors and benchmarks return operational status, a detector catal
 
 The API processes an audit within the POST request. Other clients can inspect running or failed history while it works. There is no distributed task queue. Scale, background cancellation and authentication would require a different deployment design.
 
+## Source coverage and exports in V2
+
+`static.scan` owns decoding, bounded parsing and notebook ordering. `source_flow.Flow` owns ordered lexical environments, origin sites, fitted transformer identities and simple direct-call summaries. Its coverage object records recognized calls, inspected blocks and reasons for incomplete analysis. A notebook parse error, an unsupported scope and a missing data input have distinct representations. The engine's summary counts finding records; one record can represent a family of structural checks.
+
+`GET /api/audits/{id}/report` retains JSON semantics. The optional `?format=html` renders a standalone escaped document from the stored report. No database migration is needed. The React report reads coverage optionally for earlier records. `GET /api/benchmarks/expanded` serves the separate labeled validation snapshot. Both benchmark endpoints are read-only.
