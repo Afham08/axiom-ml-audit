@@ -29,6 +29,17 @@ def audit(
             if df is None:
                 continue
             bounds(*df.shape)
+            if any(not isinstance(c, str) or not c.strip() for c in df.columns):
+                raise ValueError("Expected named string columns.")
+            # Guard covariance, squared-error and distance calculations against overflow.
+            for _, series in df.select_dtypes(include="number").items():
+                if not numeric(series):
+                    continue
+                magnitude = series.replace([np.inf, -np.inf], np.nan).abs().max()
+                if pd.notna(magnitude) and magnitude > 1e100:
+                    raise ValueError(
+                        "Numeric magnitude exceeds supported range. Rescale before auditing."
+                    )
             if df.empty or not df.columns.is_unique:
                 raise ValueError("Tables need rows and unique column names.")
         roles = {c for c in [opt.target, opt.identifier, opt.group, opt.time] if c}
@@ -37,7 +48,10 @@ def audit(
         ) - set(train):
             raise ValueError("Unknown column or excluded audit role.")
         if opt.prediction and (
-            opt.prediction in roles or test is None or opt.prediction not in test
+            opt.prediction in roles
+            or opt.prediction in opt.exclude
+            or test is None
+            or opt.prediction not in test
         ):
             raise ValueError(
                 "Prediction must be a separate column in the testing table."
@@ -90,11 +104,14 @@ def audit(
             and train[opt.target].notna().any()
         ):
             frac = float(train[opt.target].value_counts(normalize=True).min())
+            single = train[opt.target].nunique() == 1
             r.record(
                 "evaluation.imbalance",
-                "Minority class prevalence",
-                "detected" if frac < 0.05 else "passed",
-                "medium" if frac < 0.05 else "informational",
+                "Only one training class observed"
+                if single
+                else "Minority class prevalence",
+                "detected" if single or frac < 0.05 else "passed",
+                "medium" if single or frac < 0.05 else "informational",
                 evidence={"minimum_share": frac, "metric": opt.metric},
                 method="Smallest observed training class share below 5%.",
                 correction="Report per-class recall and macro F1 alongside accuracy.",

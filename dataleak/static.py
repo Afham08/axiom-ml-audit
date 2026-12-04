@@ -5,8 +5,6 @@ import io
 import tokenize
 from pathlib import Path
 
-import nbformat
-
 from .model import Options, Report
 from .source_flow import LIMIT, Flow
 from .source_flow import REMEDIES as REMEDIES
@@ -20,14 +18,20 @@ def scan(name: str, data: bytes, opt: Options, r: Report) -> None:
     cells: list[tuple[int | None, str]]
     if suffix == ".ipynb":
         try:
-            book = nbformat.reads(content, as_version=4)
+            import nbformat
+
+            # The convenience reads() logs validation errors containing cell content.
+            book = nbformat.reader.reads(content)
+            if next(nbformat.validator.iter_validate(book), None) is not None:
+                raise ValueError("Invalid notebook.")
+            book = nbformat.convert(book, 4)
             cells = [
                 (i, c.source)
                 for i, c in enumerate(book.cells, 1)
                 if c.cell_type == "code"
             ]
-        except Exception as exc:
-            raise ValueError("Invalid notebook.") from exc
+        except Exception:
+            raise ValueError("Invalid notebook.") from None
     elif suffix == ".py":
         cells = [(None, content)]
     else:

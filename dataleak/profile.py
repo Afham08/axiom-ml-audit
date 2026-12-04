@@ -7,7 +7,16 @@ def numeric(s):
 
 
 def counts(s):
-    return {str(k)[:100]: int(v) for k, v in s.value_counts().head(12).items()}
+    result = {}
+    for k, v in s.value_counts().head(12).items():
+        base = str(k)[:100]
+        label = base
+        suffix = 1
+        while label in result:
+            suffix += 1
+            label = f"{base} [{suffix}]"
+        result[label] = int(v)
+    return result
 
 
 def profile(df, opt):
@@ -37,7 +46,11 @@ def profile(df, opt):
                 max=float(x.max()),
                 outliers=int(((x < q1 - 1.5 * spread) | (x > q3 + 1.5 * spread)).sum()),
             )
-        else:
+        elif (
+            name != opt.identifier
+            and not item["identifier_like"]
+            and not item["high_cardinality"]
+        ):
             item["top_categories"] = counts(s)
         columns[name] = item
     names = [c for c in df if numeric(df[c])][:16]

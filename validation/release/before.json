@@ -1,0 +1,170 @@
+{
+  "manifest_sha256": "b1e5965180bec4b51ee68eaff79f127a30634a7f3076bf3a2af73e29940a4707",
+  "overall": {
+    "tp": 6,
+    "fp": 0,
+    "tn": 5,
+    "fn": 2,
+    "abstained": 1,
+    "precision": 1.0,
+    "recall": 0.75,
+    "f1": 0.8571428571428571
+  },
+  "by_detector": {
+    "static.before_split": {
+      "tp": 2,
+      "fp": 0,
+      "tn": 1,
+      "fn": 0,
+      "abstained": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "static.test_fit": {
+      "tp": 2,
+      "fp": 0,
+      "tn": 3,
+      "fn": 2,
+      "abstained": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666
+    },
+    "static.cv": {
+      "tp": 1,
+      "fp": 0,
+      "tn": 1,
+      "fn": 0,
+      "abstained": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "static.selection": {
+      "tp": 1,
+      "fp": 0,
+      "tn": 0,
+      "fn": 0,
+      "abstained": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "cases": [
+    {
+      "case": "global-selection",
+      "rule": "static.before_split",
+      "label": "definite",
+      "coverage": "partial",
+      "alert": true,
+      "outcome": "tp"
+    },
+    {
+      "case": "training-selection",
+      "rule": "static.before_split",
+      "label": "clean",
+      "coverage": "partial",
+      "alert": false,
+      "outcome": "tn"
+    },
+    {
+      "case": "pipeline",
+      "rule": "static.test_fit",
+      "label": "clean",
+      "coverage": "partial",
+      "alert": false,
+      "outcome": "tn"
+    },
+    {
+      "case": "training-scaler",
+      "rule": "static.test_fit",
+      "label": "clean",
+      "coverage": "partial",
+      "alert": false,
+      "outcome": "tn"
+    },
+    {
+      "case": "two-splits",
+      "rule": "static.before_split",
+      "label": "definite",
+      "coverage": "analyzed",
+      "alert": true,
+      "outcome": "tp"
+    },
+    {
+      "case": "two-pipelines",
+      "rule": "static.test_fit",
+      "label": "clean",
+      "coverage": "analyzed",
+      "alert": false,
+      "outcome": "tn"
+    },
+    {
+      "case": "closure",
+      "rule": "static.test_fit",
+      "label": "suspected",
+      "coverage": "analyzed",
+      "alert": true,
+      "outcome": "tp"
+    },
+    {
+      "case": "lookalike-method",
+      "rule": "static.test_fit",
+      "label": "suspected",
+      "coverage": "analyzed",
+      "alert": true,
+      "outcome": "tp"
+    },
+    {
+      "case": "wrapper-keywords",
+      "rule": "static.test_fit",
+      "label": "definite",
+      "coverage": "partial",
+      "alert": false,
+      "outcome": "fn"
+    },
+    {
+      "case": "nested-expression",
+      "rule": "static.test_fit",
+      "label": "definite",
+      "coverage": "analyzed",
+      "alert": false,
+      "outcome": "fn"
+    },
+    {
+      "case": "conditional-registry",
+      "rule": "static.test_fit",
+      "label": "ambiguous",
+      "coverage": "unsupported",
+      "alert": false,
+      "outcome": "abstained"
+    },
+    {
+      "case": "pipeline-cv",
+      "rule": "static.cv",
+      "label": "clean",
+      "coverage": "analyzed",
+      "alert": false,
+      "outcome": "tn"
+    },
+    {
+      "case": "prepared-cv",
+      "rule": "static.cv",
+      "label": "definite",
+      "coverage": "analyzed",
+      "alert": true,
+      "outcome": "tp"
+    },
+    {
+      "case": "loop-scoring",
+      "rule": "static.selection",
+      "label": "suspected",
+      "coverage": "partial",
+      "alert": true,
+      "outcome": "tp"
+    }
+  ],
+  "seconds": 0.2888756000029389
+}

@@ -30,7 +30,7 @@ def verify_score(test: pd.DataFrame | None, opt: Options, r: Report) -> None:
         )
         return
     pair = test[[opt.target, opt.prediction]]
-    if pair.isna().any().any():
+    if pair.replace([np.inf, -np.inf], np.nan).isna().any().any():
         r.record(
             rule,
             "Incomplete test labels or predictions",

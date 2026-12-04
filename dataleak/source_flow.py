@@ -2,6 +2,7 @@
 
 import ast
 from dataclasses import dataclass
+from inspect import Parameter, Signature
 from typing import Any
 
 from .model import Options, Report
@@ -47,7 +48,7 @@ class Origin:
 
 @dataclass(frozen=True)
 class Wrapper:
-    params: tuple[str, ...]
+    signature: Signature
     fit_inputs: tuple[str, ...]
     site: Site
 
@@ -148,6 +149,11 @@ class Flow:
                         self.opt.target,
                     )
             return Value()
+        if isinstance(node, (ast.List, ast.Tuple, ast.Set, ast.Dict)):
+            for child in ast.iter_child_nodes(node):
+                if isinstance(child, ast.expr):
+                    self.value(child, env, scope, loop)
+            return Value()
         if not isinstance(node, ast.Call):
             if node is not None and not isinstance(
                 node, (ast.Constant, ast.List, ast.Tuple, ast.Dict)
@@ -169,8 +175,15 @@ class Flow:
         if fun.wrapper and not method:
             wrapper = fun.wrapper
             self.checks += 1
-            bound = dict(zip(wrapper.params, args))
-            bound.update({k: v for k, v in kw.items() if k})
+            try:
+                if None in kw:
+                    raise TypeError
+                bound = wrapper.signature.bind(
+                    *args, **{k: v for k, v in kw.items() if k is not None}
+                ).arguments
+            except TypeError:
+                self.note("Wrapper arguments unresolved", node, scope)
+                return Value()
             if any(bound.get(k, Value()).role == "test" for k in wrapper.fit_inputs):
                 self.emit(
                     "test_fit",
@@ -288,7 +301,7 @@ class Flow:
             or node.args.vararg
             or node.args.kwarg
             or node.args.defaults
-            or node.args.kwonlyargs
+            or any(default is not None for default in node.args.kw_defaults)
         ):
             return None
         body = [
@@ -305,7 +318,18 @@ class Flow:
             or call.func.attr != "fit"
         ):
             return None
-        params = tuple(a.arg for a in node.args.posonlyargs + node.args.args)
+        signature = Signature(
+            [
+                Parameter(a.arg, kind)
+                for kind, params in [
+                    (Parameter.POSITIONAL_ONLY, node.args.posonlyargs),
+                    (Parameter.POSITIONAL_OR_KEYWORD, node.args.args),
+                    (Parameter.KEYWORD_ONLY, node.args.kwonlyargs),
+                ]
+                for a in params
+            ]
+        )
+        params = signature.parameters
         arguments = [
             *call.args[:2],
             *(k.value for k in call.keywords if k.arg in {"X", "x", "y"}),
@@ -313,7 +337,7 @@ class Flow:
         if not all(isinstance(a, ast.Name) and a.id in params for a in arguments):
             return None
         return Wrapper(
-            params,
+            signature,
             tuple(a.id for a in arguments if isinstance(a, ast.Name)),
             self.site(call, scope),
         )

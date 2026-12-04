@@ -17,7 +17,8 @@ def associations(df: pd.DataFrame, opt: Options, r: Report) -> None:
     for c in df:
         if c == opt.target:
             continue
-        pair = df[[c, opt.target]].dropna().sample(frac=1, random_state=17).head(2048)
+        complete = df[[c, opt.target]].dropna()
+        pair = complete.sample(n=min(len(complete), 2048), random_state=17)
         x, t = pair[c], pair[opt.target]
         evidence: dict[str, Any] = {}
         reasons = []
@@ -94,6 +95,10 @@ def associations(df: pd.DataFrame, opt: Options, r: Report) -> None:
                     if classify
                     else DecisionTreeRegressor(max_depth=4, random_state=17)
                 )
+                # Trees internally convert features to float32. Fit scaling on training rows.
+                scale = float(np.max(np.abs(encoded[a].astype(float))))
+                if scale > 1e30:
+                    encoded = encoded.astype(float) / scale
                 model.fit(encoded[a, None], label[a])
                 pred = model.predict(encoded[b, None])
             else:

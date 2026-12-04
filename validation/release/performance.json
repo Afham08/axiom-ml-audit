@@ -1,0 +1,54 @@
+{
+  "cpu": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+  "logical_cpus": 12,
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.16",
+  "packages": {
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1"
+  },
+  "seed": 903,
+  "runs": [
+    {
+      "rows": 1000,
+      "csv_bytes": 24655,
+      "load_s": 0.00373,
+      "training_profile_s": 0.00718,
+      "target_s": 0.06754,
+      "overlap_s": 0.01661,
+      "shift_s": 0.00797,
+      "full_audit_s": 0.07082,
+      "source_lines": 100,
+      "source_s": 0.01465,
+      "peak_working_set_mib": 166.4
+    },
+    {
+      "rows": 10000,
+      "csv_bytes": 246464,
+      "load_s": 0.01544,
+      "training_profile_s": 0.01752,
+      "target_s": 0.09851,
+      "overlap_s": 0.03671,
+      "shift_s": 0.01663,
+      "full_audit_s": 0.21311,
+      "source_lines": 900,
+      "source_s": 0.1567,
+      "peak_working_set_mib": 172.1
+    },
+    {
+      "rows": 100000,
+      "csv_bytes": 2463578,
+      "load_s": 0.10126,
+      "training_profile_s": 0.05299,
+      "target_s": 0.07337,
+      "overlap_s": 0.12439,
+      "shift_s": 0.08109,
+      "full_audit_s": 0.40167,
+      "source_lines": 900,
+      "source_s": 0.06502,
+      "peak_working_set_mib": 188.2
+    }
+  ]
+}

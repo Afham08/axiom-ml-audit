@@ -81,11 +81,12 @@ class RequestBoundary:
                     msg = await receive()
                     if msg["type"] == "http.disconnect":
                         return
-                    body.extend(msg.get("body", b""))
-                    if len(body) > 17 * 1024**2:
+                    chunk = msg.get("body", b"")
+                    if len(body) + len(chunk) > 17 * 1024**2:
                         return await JSONResponse(
                             {"detail": "Request exceeds 17 MiB."}, 413
                         )(scope, receive, send)
+                    body.extend(chunk)
                     if not msg.get("more_body"):
                         break
 
