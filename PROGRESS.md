@@ -46,3 +46,7 @@ Final verification on Windows/Python 3.12.16:
 - Docker was unavailable. CI configuration remains in the checkout; hosted CI was not executed. Publication, remote pushes and independent human labeling remain outside this local verification.
 
 Before publication, independently review labels on additional real workflows, include examples that exercise abstention, and run the packaged Docker and CI workflows on supported runners. BENCHMARKS.md documents the external tutorial, metrics and denominators. ALGORITHMS.md documents unsupported analysis and resource bounds.
+
+## Initial release candidate
+
+V2 baseline reproduced at 63b4cab. Release cases were frozen at 65550fb before scoring. Two previously missed source cases and additional input, privacy and numerical defects received regression coverage. The final Windows gate passed 96 Python tests and 9 browser tests. See [the release audit](RELEASE_AUDIT.md) for measurements, scope and open verification items.

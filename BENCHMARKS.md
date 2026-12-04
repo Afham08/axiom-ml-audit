@@ -53,3 +53,7 @@ Run `python -m validation.run --output .local/expanded.json` from the checkout. 
 | overlap.time | 1 | 0 | 1 | 0 | 1 | 1.000 | 1.000 | 1.000 |
 
 The upstream digits workflow and a split/fit/predict excerpt come from one BSD-licensed scikit-learn tutorial. Its fit uses training rows. Its full script encounters plotting control flow before that fit, while the excerpt can be inspected directly. They are two views of one source. The other cases are agent-authored and the labels are agent-assigned. The independently reported train_model failure is a regression test. These sets are too small to estimate real-world accuracy. See validation/upstream/README.md for attribution and dataleak/benchmark-expanded.json for individual rationales.
+
+## Release challenge and timing
+
+The separate 14-case source challenge has a frozen manifest with source attribution, prediction-time assumptions and label rationale. Run `python -m validation.release_score --output release-local.json` from the checkout. Run `python -m validation.performance --output performance-local.json` for the generated table and source measurements. The release audit distinguishes the first score from reuse after fixes. [Manifest](validation/release/cases.json) · [Per-detector results and performance](RELEASE_AUDIT.md)

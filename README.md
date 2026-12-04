@@ -4,6 +4,26 @@ DataLeak audits the evidence behind a machine learning evaluation. Give it a tra
 
 A model can score well because it learned a generalizable relationship, saw the same records during training, or received information available only after prediction time. DataLeak measures overlap, examines feature relationships and traces recognizable source patterns. A person with knowledge of the collection process must interpret the evidence.
 
+![A distribution-shift finding expanded in the running local dashboard, using synthetic data](docs/images/shift-report.png)
+
+## How an audit runs
+
+```mermaid
+flowchart LR
+    Browser[React dashboard] --> API[FastAPI]
+    API --> Audit[Audit engine]
+    CLI[Command line] --> Audit
+    Audit --> Tables[Profiles and statistical detectors]
+    Audit --> AST[Source and notebook AST analysis]
+    Tables --> Report[Structured report]
+    AST --> Report
+    Report --> CLI
+    Report --> DB[(SQLite API history)]
+    DB --> Browser
+```
+
+For example, the contamination demo reports **32 matching test rows**. A row can match on both features and label. Adding both finding counts would overstate the number of affected records.
+
 ## Start on Windows
 
 Use PowerShell in the repository root. The locked setup requires uv and Node.js 24 with npm. If uv is missing, install it with `py -m pip install uv` and reopen PowerShell if necessary. uv can install the requested Python interpreter. The normal setup creates an editable installation in `.venv`.
@@ -21,8 +41,6 @@ npm.cmd --prefix frontend run dev
 ```
 
 Open [the dashboard](http://127.0.0.1:5173). Start with **Demo laboratory → Target Leakage → Run demo**. Expand the proxy finding and inspect its held-out score and equal-value fraction. Switch to Dataset explorer to compare the partitions. The JSON report link exports the same evidence displayed by the console. API routes and schemas are available in [OpenAPI](http://127.0.0.1:8000/openapi.json).
-
-**Prepared workspace on this machine.** The verified 3.12 environment is already in `.local\venv312`. For immediate use, replace `.\.venv\Scripts\` with `.\.local\venv312\Scripts\` in the commands. The bootstrap environment in `.venv` uses the machine's original Python 3.14. Running the locked setup above may replace that disposable environment.
 
 ## Terminal workflows
 
@@ -70,11 +88,11 @@ The original 82 labeled pairs now produce 12 true positives and 70 true negative
 
 ### Verify the reported function regression
 
-Upload `examples/independent_preprocessing.py` under **New audit → Python or notebook**, or use the prepared interpreter from PowerShell:
+Upload `examples/independent_preprocessing.py` under **New audit → Python or notebook**, or run these commands after the locked setup:
 
 ```powershell
-.\.local\venv312\Scripts\dataleak audit-code examples/independent_preprocessing.py --json
-.\.local\venv312\Scripts\python -m validation.run --output .local/expanded.json
+.\.venv\Scripts\dataleak audit-code examples/independent_preprocessing.py --json
+.\.venv\Scripts\python -m validation.run --output expanded-local.json
 ```
 
 Expand **Full-data operation feeds a split**. The evidence points to line 7 inside `module.train_model`; the later split uses the transformed matrix. Source coverage appears alongside the three unavailable dataset families. Existing saved reports remain readable and carry their original results.
@@ -103,3 +121,13 @@ Read [the walkthrough](CODEBASE_WALKTHROUGH.md) alongside [the learning guide](L
 The API is designed for a single trusted local user. The analysis path requires no network calls or credentials. Source files are parsed as syntax. Saved reports contain aggregate statistics, category labels, column names and selected code snippets that can be sensitive. Dataset previews, fuzzy duplicate search, general cross-function analysis and general model evaluation are outside this release. Group/time metadata limits the single-feature holdout. Absence of findings leaves untested risks. [Security model](SECURITY.md)
 
 Original project code is available under the [MIT license](LICENSE). NumPy, Pandas, SciPy, scikit-learn, PyArrow, nbformat, Pydantic, FastAPI, React and the other dependencies retain their respective licenses.
+
+## Release evidence and related tools
+
+The 0.1.0 release check passed 96 Python tests and 9 Edge browser tests on Windows. On the frozen source challenge, the first run found six of eight expected alerts and raised zero false alarms on five negative cases. One case was ambiguous. After two fixes all eight alerts were detected on the same inputs. The labels still need independent human review. [Engineering audit](RELEASE_AUDIT.md)
+
+On a seeded 80/20 split with 100,000 total rows, CSV loading took 0.101 seconds and the in-memory audit took 0.402 seconds. Peak process working set was 188.2 MiB. The 1,000- and 10,000-row audits took 0.071 and 0.213 seconds. These are single Windows runs on narrow generated tables. [Timings and environment](validation/release/performance.json)
+
+Deepchecks provides configurable validation suites for tabular datasets and models. DataLeak combines table checks with a bounded static scan of uploaded Python and notebooks, and can produce a report from source alone. The scikit-learn pitfalls guide explains the preprocessing mistakes behind several of the validation cases. No head-to-head accuracy study was conducted. [Deepchecks tabular quickstart](https://docs.deepchecks.com/stable/tabular/auto_tutorials/quickstarts/plot_quickstart_in_5_minutes.html) · [scikit-learn common pitfalls](https://scikit-learn.org/stable/common_pitfalls.html)
+
+For a first contribution, reproduce a finding, document when its inputs are available, and add a clean counterexample. [Contribution guide](CONTRIBUTING.md) · [Study roadmap](STUDY_ROADMAP.md) · [Project defense](PROJECT_DEFENSE.md) · [Portfolio material](PORTFOLIO.md) · [Changelog](CHANGELOG.md)

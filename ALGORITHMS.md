@@ -6,7 +6,7 @@
 
 `profile.profile` calculates nonmissing uniqueness, top-category frequency and exact duplicate rows beyond the first. A constant has at most one nonmissing value. Near-constant means at least 98% of observed values occupy one category. High cardinality means at least 20 distinct values and distinct/rows > 0.8. ID suspicion requires full uniqueness plus nonnumeric type or an id name token. IQR outliers lie outside [Q1 − 1.5 IQR, Q3 + 1.5 IQR]. On [1,2,2,3,20], Q1=2, Q3=3 and 20 exceeds 4.5. Outliers can be legitimate.
 
-Only the top 12 category/class labels and the first 16 numerical correlation columns are retained for display. Labels may be truncated to 100 characters. Truncation can merge displayed keys. Full-data class prevalence and shift calculations use original values.
+Only the top 12 category/class labels and the first 16 numerical correlation columns are retained for display. Labels may be truncated to 100 characters. Colliding display labels receive a numbered suffix. Profiles omit top categories for declared identifiers, identifier-like columns and high-cardinality columns. Full-data class prevalence and shift calculations use original values.
 
 ## Train–test membership
 
@@ -22,7 +22,7 @@ Tuple factorization and indexed membership typically take O((n+m)d) time and spa
 
 MI estimates the expected log ratio p(x,y)/(p(x)p(y)), in nats. The scikit-learn estimator changes with discrete/continuous inputs; MI has no universal flag threshold here. Sparse classes, group/time roles and highly unique categorical input can limit the available estimates. A name hint is descriptive evidence. A name alone cannot raise an association alert. Per-column prediction-time declarations are recorded alongside statistics.
 
-For regular independent-row settings a seeded 70/30 holdout uses stratification for classification. The single-feature depth-four tree fits only on the training portion. A categorical predictor uses training-only majority labels or means, with a training-wide fallback for unseen values. Balanced accuracy averages per-class recall. Regression uses R² = 1 − SSE/SST. A high held-out score qualifies as a signal when there are at least 20 validation rows. Declared groups/time suppress the random holdout. Sample selection scans the full feature before limiting downstream work. With bounded sample s, correlation sorting and tree fitting are roughly O(s log s) per numerical feature. Neighbor-based MI cost depends on ties and estimator behavior.
+For regular independent-row settings a seeded 70/30 holdout uses stratification for classification. The single-feature depth-four tree fits only on the training portion. A categorical predictor uses training-only majority labels or means, with a training-wide fallback for unseen values. Balanced accuracy averages per-class recall. Regression uses R² = 1 − SSE/SST. A high held-out score qualifies as a signal when there are at least 20 validation rows. Declared groups/time suppress the random holdout. Sample selection scans for complete pairs, then takes a bounded sample. Numerical magnitudes above 1e100 require rescaling before audit. With bounded sample s, correlation sorting and tree fitting are roughly O(s log s) per numerical feature. Neighbor-based MI cost depends on ties and estimator behavior.
 
 ## Distribution shift
 

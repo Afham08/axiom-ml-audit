@@ -15,3 +15,7 @@ Run one API process on a trusted local machine. Keep Uvicorn and Vite bound to l
 ## V2 boundaries
 
 Token count per logical statement, AST depth, scope-copy work and distinct source findings have separate caps. Unsupported branches and runtime dispatch may result in abstention. The external validation tutorial is packaged as inert text in the repository. Its license is retained beside it. HTML exports escape every user-derived string, use a restrictive content-security policy, contain no scripts and load no external resources. Review columns and code snippets before sharing. These checks still run in the trusted local API process.
+
+## Release review
+
+Malformed notebook schema errors return a generic validation message. A regression test checks that the cell content stays out of application logs. Top-category lists omit declared identifiers and columns flagged as identifier-like or high-cardinality. Other aggregates, class labels and source excerpts still warrant review before export. Dependency scan scope and residual risks are recorded in [the release audit](RELEASE_AUDIT.md).
