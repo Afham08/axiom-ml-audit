@@ -38,7 +38,7 @@ for (const width of [390, 1280]) {
       ).toBe(7);
       await page.getByRole("link", { name: "Overview", exact: true }).click();
       await page.reload();
-      await expect(page.locator('a[href="#audit/' + id + '"]')).toBeVisible();
+      await expect(page.locator('a.row[href="#audit/' + id + '"]')).toBeVisible();
       await page.goto(url);
       page.once("dialog", (d) => d.accept());
       await page.getByRole("button", { name: "Delete audit" }).click();

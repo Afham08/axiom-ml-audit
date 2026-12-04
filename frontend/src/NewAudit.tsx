@@ -10,7 +10,7 @@ export function NewAudit() {
       options: Record<string, unknown> = {};
     for (const [k, v] of form) {
       if (v instanceof File) {
-        if (v.size) body.set(k, v);
+        if (v.name) body.set(k, v);
       } else if (v.trim())
         options[k] = ["exclude", "available_at_prediction"].includes(k)
           ? v.split(",").map((s) => s.trim())
