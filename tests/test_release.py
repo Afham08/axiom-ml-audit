@@ -40,6 +40,17 @@ def test_extreme_finite_features_and_single_class():
     )
     f = next(f for f in r.findings if f.detector == "target.association")
     assert f.evidence["heldout_balanced_accuracy"] > 0.9
+    # Include a single outlier in a known held-out row of the seeded sample.
+    from sklearn.model_selection import train_test_split
+
+    frame = pd.DataFrame({"x": np.arange(80, dtype=float), "y": np.arange(80) % 2})
+    sampled = frame.sample(n=len(frame), random_state=17)
+    _, heldout = train_test_split(
+        sampled.index, test_size=0.3, random_state=17, stratify=pd.factorize(sampled.y)[0]
+    )
+    frame.loc[heldout[0], "x"] = 1e90
+    audited = audit(frame, options=Options(target="y"))
+    assert any("heldout_balanced_accuracy" in f.evidence for f in audited.findings)
     with pytest.raises(ValueError, match="Rescale"):
         audit(pd.DataFrame({"x": [1e307]}))
     r = audit(pd.DataFrame({"x": [None], "y": [1]}), options=Options(target="y"))

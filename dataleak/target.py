@@ -100,7 +100,10 @@ def associations(df: pd.DataFrame, opt: Options, r: Report) -> None:
                 if scale > 1e30:
                     encoded = encoded.astype(float) / scale
                 model.fit(encoded[a, None], label[a])
-                pred = model.predict(encoded[b, None])
+                # All tree thresholds lie inside the training range. Clipping held-out
+                # values preserves their leaf while keeping the float32 conversion finite.
+                heldout = np.clip(encoded[b], encoded[a].min(), encoded[a].max())
+                pred = model.predict(heldout[:, None])
             else:
                 training = pd.DataFrame({"x": encoded[a], "y": label[a]})
                 grouped = training.groupby("x").y
