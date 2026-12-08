@@ -2,28 +2,28 @@ import { ArrowUpRight, Braces, Columns2, Layers3, Table2 } from "lucide-react";
 
 export const modes = {
   dataset: {
-    title: "Analyze a dataset",
+    title: "Dataset analysis",
     icon: Table2,
     files: "1 dataset",
     description:
       "Explore missing values, duplicates and outliers. Choose an outcome to check class balance and potential target leakage.",
   },
   compare: {
-    title: "Compare training and testing datasets",
+    title: "Train-test comparison",
     icon: Columns2,
     files: "2 datasets",
     description:
       "Find overlapping records, possible contamination and differences between your training and testing data.",
   },
   code: {
-    title: "Check machine learning code",
+    title: "Source-code analysis",
     icon: Braces,
     files: "1 script or notebook",
     description:
       "Look for supported preprocessing and evaluation mistakes. Axiom reads the code without executing it.",
   },
   workflow: {
-    title: "Analyze a complete ML workflow",
+    title: "Complete workflow audit",
     icon: Layers3,
     files: "Dataset + code",
     description:
@@ -47,7 +47,7 @@ export function ModeCards() {
               {id === "code"
                 ? ".py · .ipynb"
                 : id === "workflow"
-                  ? "Table and source files"
+                  ? ".csv / .parquet + .py / .ipynb"
                   : ".csv · .parquet"}
             </span>
             <ArrowUpRight size={17} />

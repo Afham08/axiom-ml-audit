@@ -57,7 +57,7 @@ export function Docs() {
           unsupported items for gaps.
         </p>
         <p>
-          Open a saved analysis from Analysis history and choose HTML report for
+          Open a saved analysis from Audit history and choose HTML report for
           a readable copy or JSON report for structured evidence. Exports may
           include sensitive labels and code excerpts.
         </p>

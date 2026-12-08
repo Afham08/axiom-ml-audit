@@ -1,49 +1,126 @@
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, ChevronRight, Plus, FlaskConical } from "lucide-react";
 import { useLoad, Wait, Stats } from "./shared";
 import type { Audit, Detail } from "./types";
 import { ModeCards } from "./Modes";
-
+function kind(name: string) {
+  if (name.startsWith("Demo / ")) return "Sample";
+  return (
+    /^(Dataset|Comparison|Source|Workflow) · /.exec(name)?.[1] || "Saved audit"
+  );
+}
+function findingCount(a: Audit) {
+  if (a.status !== "completed" || !a.summary.by_severity) return "—";
+  const count = Object.values(a.summary.by_severity).reduce((n, v) => n + v, 0);
+  return count + " " + (count === 1 ? "finding" : "findings");
+}
+function AuditRows({
+  rows,
+  explorer = false,
+}: {
+  rows: Audit[];
+  explorer?: boolean;
+}) {
+  return (
+    <div className="audit-list">
+      {rows.map((a) => (
+        <a
+          className="row audit-row"
+          key={a.id}
+          href={"#audit/" + a.id + (explorer ? "/explorer" : "")}
+        >
+          <div>
+            <strong>{a.name}</strong>
+            <small>
+              {kind(a.name)} ·{" "}
+              <time dateTime={a.created}>
+                {new Date(a.created).toLocaleString()}
+              </time>
+            </small>
+          </div>
+          <div className="row-meta">
+            <span className={"badge " + a.status}>{a.status}</span>
+            <small>{findingCount(a)}</small>
+            <ChevronRight size={14} />
+          </div>
+        </a>
+      ))}
+    </div>
+  );
+}
 export function Overview() {
+  const { data, error } = useLoad<Audit[]>("audits");
   return (
     <>
-      <header className="intro">
+      <header className="workspace-head">
         <div>
-          <h1>Understand your data. Trust your models.</h1>
+          <small>Machine learning reliability auditor</small>
+          <h1>Evaluate the reliability of your machine learning workflow.</h1>
           <p>
-            Axiom analyzes datasets and machine learning code to find data
-            quality issues, potential leakage and unreliable evaluation
-            practices.
+            Inspect datasets and source code for leakage, contamination and
+            unreliable evaluation practices.
           </p>
+          <div className="actions">
+            <a className="primary" href="#new">
+              <Plus size={16} />
+              New audit
+            </a>
+            <a className="secondary" href="#lab">
+              <FlaskConical size={16} />
+              Try a sample audit
+            </a>
+          </div>
         </div>
       </header>
+      <h2>Analysis modes</h2>
       <ModeCards />
-      <div className="example-strip">
-        <div>
-          <h2>Try an example</h2>
-          <p>
-            Explore a sample workflow with a known issue and see how to read its
-            evidence.
-          </p>
-        </div>
-        <a className="primary" href="#lab">
-          Try an example <ArrowRight size={16} />
-        </a>
-      </div>
+      <section className="ledger">
+        <header>
+          <h2>Recent audits</h2>
+          <a href="#history">
+            View history <ArrowRight size={14} />
+          </a>
+        </header>
+        {!data ? (
+          <Wait error={error} />
+        ) : data.length ? (
+          <AuditRows rows={data.slice(0, 4)} />
+        ) : (
+          <p>No saved audits yet. Run an audit to review its findings here.</p>
+        )}
+      </section>
     </>
   );
 }
 export function History({ explorer = false }: { explorer?: boolean }) {
-  const { data, error } = useLoad<Audit[]>("audits");
-  const registry = useLoad<Record<string, string>>("detectors");
+  const { data, error } = useLoad<Audit[]>("audits"),
+    registry = useLoad<Record<string, string>>("detectors");
+  const [query, Q] = useState(""),
+    [status, S] = useState("all"),
+    [sort, O] = useState("newest");
+  const available =
+    data?.filter((a) => !explorer || a.status === "completed") || [];
+  const rows = available
+    .filter(
+      (a) =>
+        a.name.toLowerCase().includes(query.toLowerCase()) &&
+        (status === "all" || a.status === status),
+    )
+    .sort((a, b) =>
+      sort === "name"
+        ? a.name.localeCompare(b.name)
+        : sort === "oldest"
+          ? a.created.localeCompare(b.created)
+          : b.created.localeCompare(a.created),
+    );
   const latest = data?.find((a) => a.status === "completed");
-  const rows = explorer ? data?.filter((a) => a.status === "completed") : data;
   return (
     <>
-      <h1>{explorer ? "Data explorer" : "Analysis history"}</h1>
+      <h1>{explorer ? "Data explorer" : "Audit history"}</h1>
       <p>
         {explorer
-          ? "Choose a completed analysis to explore its dataset profiles. Source-only analyses have no dataset profile."
-          : "Open a saved analysis to review its findings and exports."}
+          ? "Open a completed audit to explore available column profiles and train-test comparisons."
+          : "Search the latest 100 saved audits and reopen their evidence."}
       </p>
       {!explorer && data && (
         <Stats
@@ -51,7 +128,7 @@ export function History({ explorer = false }: { explorer?: boolean }) {
             ["Saved audits", data.length],
             [
               "Checks completed",
-              data.reduce((s, a) => s + (a.summary.completed || 0), 0),
+              data.reduce((n, a) => n + (a.summary.completed || 0), 0),
             ],
             [
               "Supported detectors",
@@ -61,29 +138,41 @@ export function History({ explorer = false }: { explorer?: boolean }) {
         />
       )}
       <section>
-        {!rows ? (
+        <div className="filters">
+          <label>
+            Search audits
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => Q(e.target.value)}
+            />
+          </label>
+          {!explorer && (
+            <label>
+              Status
+              <select value={status} onChange={(e) => S(e.target.value)}>
+                {["all", "completed", "failed", "running"].map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label>
+            Sort by
+            <select value={sort} onChange={(e) => O(e.target.value)}>
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="name">Audit name</option>
+            </select>
+          </label>
+        </div>
+        {!data ? (
           <Wait error={error} />
         ) : rows.length ? (
-          rows.map((a) => (
-            <a
-              className="row"
-              key={a.id}
-              href={"#audit/" + a.id + (explorer ? "/explorer" : "")}
-            >
-              <span>
-                <b>{a.name}</b>
-                <small>{new Date(a.created).toLocaleString()}</small>
-              </span>
-              <span>
-                {a.status}
-                <ChevronRight size={16} />
-              </span>
-            </a>
-          ))
+          <AuditRows rows={rows} explorer={explorer} />
         ) : (
           <p>
-            No analyses to show. <a href="#new">Analyze files</a> or{" "}
-            <a href="#lab">try an example</a>.
+            No matching audits. <a href="#new">Start a new audit</a>
           </p>
         )}
       </section>
@@ -91,27 +180,26 @@ export function History({ explorer = false }: { explorer?: boolean }) {
     </>
   );
 }
-
 function Recent({ id }: { id: string }) {
   const { data, error } = useLoad<Detail>("audits/" + id);
   return (
     <section>
       <h2>Latest findings</h2>
-      {data ? (
+      {!data ? (
+        <Wait error={error} />
+      ) : (
         <>
           {data.report.findings
-            .filter((f) => ["suspected", "detected"].includes(f.status))
+            .filter((f) => ["detected", "suspected"].includes(f.status))
             .slice(0, 4)
             .map((f) => (
               <div className="row" key={f.id}>
-                <b>{f.title}</b>
-                <span className={"tag " + f.severity}>{f.severity}</span>
+                {f.title}
+                <span className={"badge " + f.severity}>{f.severity}</span>
               </div>
             ))}
-          <a href={"#audit/" + id}>Inspect report →</a>
+          <a href={"#audit/" + id}>Inspect latest report →</a>
         </>
-      ) : (
-        <Wait error={error} />
       )}
     </section>
   );

@@ -5,37 +5,43 @@ import { api, type Audit, type Benchmark } from "./types";
 const scenarios: Record<string, [string, string]> = {
   clean: [
     "Clean ML Pipeline",
-    "Follow a training-only pipeline with an independent holdout.",
+    "A training-only pipeline provides a clean control. Inspect completed checks and coverage to see what the holdout supports.",
   ],
   target: [
     "Target Leakage",
-    "Inspect a copied target and its held-out prediction.",
+    "A feature copies the outcome. Inspect matching values and single-feature prediction to understand why evaluation scores can inflate.",
   ],
   duplicates: [
     "Train-Test Contamination",
-    "Count test records also found in training.",
+    "Repeated rows cross the split. Compare feature and full-row matches to identify affected test records.",
   ],
   preprocessing: [
     "Preprocessing Leakage",
-    "Trace a transformation fitted before splitting.",
+    "A transform learns from all rows before the split. Follow its source line to see where the holdout influenced preprocessing.",
   ],
   selection: [
     "Feature Selection Leakage",
-    "Trace selection learned using the full dataset.",
+    "Selection uses the full dataset. Inspect the selection line to see how held-out labels influenced the choice of features.",
   ],
-  imbalance: ["Class Imbalance", "Inspect minority-class representation."],
+  imbalance: [
+    "Class Imbalance",
+    "One class is rare. Compare class counts to see why aggregate accuracy can obscure poor minority performance.",
+  ],
   shift: [
     "Distribution Shift",
-    "Compare feature distributions across partitions.",
+    "A feature changes distribution between partitions. Inspect effect sizes to gauge the difference.",
   ],
-  groups: ["Group Leakage", "Identify shared groups across the split."],
+  groups: [
+    "Group Leakage",
+    "Groups cross the split. Inspect shared groups to assess whether the test represents unseen entities.",
+  ],
   temporal: [
     "Temporal Leakage",
-    "Check whether test dates cross the training cutoff.",
+    "Testing includes earlier observations. Inspect the cutoff and affected rows to evaluate the time ordering.",
   ],
   "test-misuse": [
     "Test-Set Misuse",
-    "Inspect a fit that consumes held-out rows.",
+    "An estimator fits on held-out rows. Review the reported line to see where the evaluation boundary breaks.",
   ],
 };
 export function Lab() {
@@ -60,9 +66,11 @@ export function Lab() {
   }
   return (
     <>
-      <small>Experiments</small>
-      <h1>Try examples</h1>
-      <p>Choose a sample analysis. Each example opens a report with evidence you can explore.</p>
+      <h1>Sample audits</h1>
+      <p>
+        Choose a sample analysis. Each example opens a report with evidence you
+        can explore.
+      </p>
       <section>
         <h2>Scenarios</h2>
         {data ? (
@@ -132,7 +140,19 @@ export function Lab() {
 export function Bench() {
   const { data: b, error } = useLoad<Benchmark>("benchmarks");
   const validation = useLoad<{
-    overall: { scored: number; unsupported: number };
+    overall: {
+      scored: number;
+      unsupported: number;
+      tp: number;
+      tn: number;
+      fp: number;
+      fn: number;
+      precision: number;
+      recall: number;
+      f1: number;
+    };
+    elapsed_seconds: number;
+    cases: unknown[];
     per_detector: Record<
       string,
       { tp: number; fp: number; tn: number; fn: number; unsupported: number }
@@ -140,17 +160,82 @@ export function Bench() {
   }>("benchmarks/expanded");
   return (
     <>
-      <small>Experiments</small>
-      <h1>Detector benchmarks</h1>
+      <h1>Benchmarks &amp; validation</h1>
+      <p>
+        Recorded outcomes on labeled fixtures. These small, agent-labeled suites
+        do not establish real-world accuracy.
+      </p>
       {b ? (
         <>
-          <Stats
-            items={[
-              ["Precision", b.precision.toFixed(3)],
-              ["Recall", b.recall.toFixed(3)],
-              ["F1", b.f1.toFixed(3)],
-            ]}
-          />
+          <section className="scroll">
+            <h2>Benchmark comparison</h2>
+            <table>
+              <thead>
+                <tr>
+                  {[
+                    "Suite",
+                    "Scored",
+                    "Abstained",
+                    "TP",
+                    "TN",
+                    "FP",
+                    "FN",
+                    "Precision",
+                    "Recall",
+                    "F1",
+                    "Runtime",
+                  ].map((k) => (
+                    <th key={k}>{k}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  [
+                    "Original synthetic",
+                    b,
+                    b.cases.length,
+                    0,
+                    b.elapsed_seconds,
+                  ] as const,
+                  ...(validation.data
+                    ? [
+                        [
+                          "Expanded validation",
+                          validation.data.overall,
+                          validation.data.overall.scored,
+                          validation.data.overall.unsupported,
+                          validation.data.elapsed_seconds,
+                        ] as const,
+                      ]
+                    : []),
+                ].map(([label, m, n, u, time]) => (
+                  <tr key={label}>
+                    <th>{label}</th>
+                    {[
+                      n,
+                      u,
+                      m.tp,
+                      m.tn,
+                      m.fp,
+                      m.fn,
+                      m.precision.toFixed(3),
+                      m.recall.toFixed(3),
+                      m.f1.toFixed(3),
+                      time.toFixed(3) + " s",
+                    ].map((v, i) => (
+                      <td key={i}>{v}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p>
+              Precision is the fraction of alerts matching labels. Recall is the
+              fraction of expected alerts found. F1 balances the two.
+              Abstentions are excluded from these scores.
+            </p>
+          </section>
           <section>
             <h2>Fixture outcomes</h2>
             <p>
@@ -181,6 +266,10 @@ export function Bench() {
                   and the external tutorial were labeled by the implementation
                   agent.
                 </p>
+                <details>
+                  <summary>Expanded case labels and rationale</summary>
+                  <Json value={validation.data.cases} />
+                </details>
                 <div className="scroll">
                   <table>
                     <thead>
@@ -217,6 +306,17 @@ export function Bench() {
             ) : (
               <Wait error={validation.error} />
             )}
+          </section>
+          <section>
+            <h2>Frozen source-code challenge</h2>
+            <p>
+              The first evaluation found 6 of 8 expected alerts, with 5 true
+              negatives, 0 false positives and 1 abstention (F1 0.857). The
+              post-fix regression found all 8 on the same cases. These are
+              recorded release results from validation/release/before.json and
+              after.json. Cases reused after fixes do not measure held-out
+              performance.
+            </p>
           </section>
           <section>
             <h2>Execution environment</h2>

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { ArrowLeft } from "lucide-react";
 import { api, type Audit } from "./types";
 import { modes, type Mode } from "./Modes";
 import { UploadArea, type Selection, type Slot } from "./UploadArea";
@@ -65,7 +66,10 @@ export function NewAudit({ mode }: { mode: Mode }) {
   }
   return (
     <>
-      <a href="#new">← Choose another analysis</a>
+      <a className="back-link" href="#new" aria-label="Back to audit selection">
+        <ArrowLeft size={20} strokeWidth={2.5} aria-hidden="true" />
+        Back
+      </a>
       <h1>{modes[mode].title}</h1>
       <p>{modes[mode].description}</p>
       <form onSubmit={submit}>
@@ -111,6 +115,11 @@ export function NewAudit({ mode }: { mode: Mode }) {
               </p>
               <details>
                 <summary>Advanced settings</summary>
+                <p>
+                  Use classification for labels and regression for numeric
+                  outcomes. An identifier names a record, a group links related
+                  observations, and a timestamp identifies when a row occurred.
+                </p>
                 <div className="grid">
                   <label>
                     Task
@@ -144,12 +153,18 @@ export function NewAudit({ mode }: { mode: Mode }) {
                     ["metric", "Reported metric (accuracy, mae or rmse)"],
                     ["prediction", "Test prediction column"],
                     ["reported", "Reported metric value"],
-                  ].map(([name, label]) => (
-                    <label key={name}>
-                      {label}
-                      <input name={name} />
-                    </label>
-                  ))}
+                  ]
+                    .filter(
+                      ([name]) =>
+                        Boolean(files.test.file) ||
+                        !["metric", "reported", "prediction"].includes(name),
+                    )
+                    .map(([name, label]) => (
+                      <label key={name}>
+                        {label}
+                        <input name={name} />
+                      </label>
+                    ))}
                   <label>
                     <input
                       type="checkbox"
@@ -177,7 +192,7 @@ export function NewAudit({ mode }: { mode: Mode }) {
           )}
           {error && <p role="alert">{error}</p>}
           <button disabled={!ready || busy}>
-            {busy ? "Analyzing…" : "Run analysis"}
+            {busy ? "Analyzing…" : "Run audit"}
           </button>
         </fieldset>
       </form>

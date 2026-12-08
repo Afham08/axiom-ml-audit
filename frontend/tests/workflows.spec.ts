@@ -9,9 +9,9 @@ for (const width of [390, 1280]) {
       buffer: Buffer.from("x,label\n1,1\n2,0\n"),
     });
     await page.getByLabel("Target column").selectOption("label");
-    await page.getByRole("button", { name: "Run analysis" }).click();
+    await page.getByRole("button", { name: "Run audit" }).click();
     await expect(
-      page.getByRole("heading", { name: "Local audit" }),
+      page.getByRole("heading", { name: "Dataset · train.csv" }),
     ).toBeVisible();
     await page.getByRole("button", { name: "Dataset explorer" }).click();
     await expect(
@@ -25,7 +25,7 @@ for (const width of [390, 1280]) {
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Delete audit" }).click();
     await expect(
-      page.getByRole("heading", { name: "Analysis history" }),
+      page.getByRole("heading", { name: "Audit history" }),
     ).toBeVisible();
   });
 }
@@ -44,7 +44,7 @@ test("run a demo and read the benchmark", async ({ page }) => {
     .filter({ hasText: "Potential target proxy" })
     .click();
   await expect(page.getByText("Suggested correction")).toBeVisible();
-  await page.getByRole("link", { name: "Benchmarks" }).click();
+  await page.getByRole("link", { name: "Benchmarks & validation" }).click();
   await expect(
     page.getByRole("heading", { name: "Fixture outcomes" }),
   ).toBeVisible();

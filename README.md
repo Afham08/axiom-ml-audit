@@ -12,16 +12,18 @@ A model can score well because it learned a generalizable relationship, saw the 
 
 ## Guided analysis
 
-Choose a dataset, a train/test comparison, a source check or a complete workflow on Home. Each upload area accepts one file by drag-and-drop or **Browse files**.
+Choose a dataset, a train/test comparison, a source check or a complete workflow on Overview. Each upload area accepts one file by drag-and-drop or **Browse files**.
 
 | Upload area | Supported formats | Maximum per file |
 |---|---|---|
 | Dataset, training dataset or testing dataset | UTF-8 CSV (.csv), flat Parquet (.parquet) | 8 MiB |
 | Machine learning source code | Python (.py), Jupyter Notebook (.ipynb) | 512 KiB |
 
-A comparison needs both datasets. A complete workflow needs training data and source, with an optional testing dataset. The local inspector shows dimensions and column names. Choose a target if you want checks that require an outcome. **Preview sample values** reveals up to three rows and six columns, with up to 80 characters per value. Inspection creates no history entry. **Run analysis** saves a report. Use **Analysis history** to reopen it or **Data explorer** to inspect column profiles.
+A comparison needs both datasets. A complete workflow needs training data and source, with an optional testing dataset. The local inspector shows dimensions and column names. Choose a target if you want checks that require an outcome. **Preview sample values** reveals up to three rows and six columns, with up to 80 characters per value. Inspection creates no history entry. **Run audit** saves a report. Use **Audit history** to reopen it or **Data explorer** to inspect column profiles.
 
-[Home screenshot](docs/images/guided-home.png) · [Dataset upload screenshot](docs/images/guided-upload.png)
+[Desktop workspace](docs/images/workspace-1440.png) · [Mobile workspace](docs/images/workspace-375.png) · [Dataset upload screenshot](docs/images/guided-upload.png)
+
+New uploads store an audit type and filenames in the existing SQLite name field. Only basenames (up to 160 characters per file) are included. A comparison lists both dataset names, and a workflow includes its source name. Older rows keep their saved titles. Search and sorting operate on the latest 100 entries returned by the history API.
 
 ## How an audit runs
 
@@ -57,7 +59,7 @@ In a second terminal in the repository root:
 npm.cmd --prefix frontend run dev
 ```
 
-Open [the dashboard](http://127.0.0.1:5173). Start with **Try examples → Target Leakage → Run demo**. Expand the proxy finding and inspect its held-out score and equal-value fraction. Switch to Dataset explorer to compare the partitions. The JSON report link exports the same evidence displayed by the console. API routes and schemas are available in [OpenAPI](http://127.0.0.1:8000/openapi.json).
+Open [the dashboard](http://127.0.0.1:5173). Start with **Sample audits → Target Leakage → Run demo**. Expand the proxy finding and inspect its held-out score and equal-value fraction. Switch to Dataset explorer to compare the partitions. The JSON report link exports the same evidence displayed by the console. API routes and schemas are available in [OpenAPI](http://127.0.0.1:8000/openapi.json).
 
 ## Terminal workflows
 
@@ -105,7 +107,7 @@ The original 82 labeled pairs now produce 12 true positives and 70 true negative
 
 ### Verify the reported function regression
 
-Upload `examples/independent_preprocessing.py` under **Analyze files → Check machine learning code**, or run these commands after the locked setup:
+Upload `examples/independent_preprocessing.py` under **New audit → Source-code analysis**, or run these commands after the locked setup:
 
 ```powershell
 .\.venv\Scripts\axiom-audit audit-code examples/independent_preprocessing.py --json
