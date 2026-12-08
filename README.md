@@ -1,8 +1,8 @@
-# Axiom — Machine Learning Reliability Auditor
+# AXIOM — Machine Learning Reliability Auditor
 
 **Reliable models begin with reliable foundations.**
 
-Axiom was previously developed as DataLeak. The repository and Python distribution use `axiom-ml-audit`, imports use `axiom_ml_audit`, and the command is `axiom-audit`. Run from the same workspace root to retain the default history. For a custom database, `AXIOM_DB` takes precedence over the legacy `DATALEAK_DB`. Existing reports and identifiers remain readable.
+The repository and Python distribution use `axiom-ml-audit`, imports use `axiom_ml_audit`, and the command is `axiom-audit`. Run from the same workspace root to retain the default history. Use `AXIOM_DB` to select a custom history database. Existing reports and identifiers remain readable.
 
 Axiom audits the evidence behind a machine learning evaluation. Give it a training table, an optional test table, Python source, a notebook, or a combination. It runs locally and produces a structured report that can be inspected in a browser or consumed from the terminal.
 

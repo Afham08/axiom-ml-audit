@@ -2,7 +2,7 @@
 
 ## Axiom migration · 2026-12-08 · unpublished
 
-- Renamed DataLeak to Axiom. The distribution and intended repository name are `axiom-ml-audit`. Installations expose `axiom-audit` and the `axiom_ml_audit` Python package.
+- Adopted the AXIOM brand. The distribution and intended repository name are `axiom-ml-audit`. Installations expose `axiom-audit` and the `axiom_ml_audit` Python package.
 - Added the AXIOM wordmark, triangular symbol and favicon. New JSON reports identify the product, and standalone HTML exports carry the Axiom title.
 - Preserved the SQLite location, saved report payloads and audit identifiers. Custom history paths can still use the legacy environment variable. The package version remains 0.1.0.
 

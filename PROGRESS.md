@@ -53,7 +53,7 @@ V2 baseline reproduced at 63b4cab. Release cases were frozen at 65550fb before s
 
 ## Axiom migration · 2026-12-08
 
-The former DataLeak product now uses Axiom branding, the axiom_ml_audit package and the axiom-audit CLI. The workspace directory stayed in place. The earlier release audit records the previous name and measurements.
+The migration introduced the AXIOM brand, the `axiom_ml_audit` package and the `axiom-audit` CLI. The earlier release audit records the baseline measurements.
 
 | Local regression gate | Before | After |
 |---|---:|---:|
