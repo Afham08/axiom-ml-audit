@@ -146,3 +146,29 @@ test("workspace pages fit the six requested viewport widths", async ({
   }
   await request.delete("/api/audits/" + id);
 });
+
+test("Back returns each audit mode to selection with a visible keyboard focus and a 44px target", async ({
+  page,
+}) => {
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const mode of ["dataset", "compare", "code", "workflow"]) {
+      await page.goto("/#new/" + mode);
+      const back = page.getByRole("link", { name: "Back to audit selection" });
+      await expect(back).toHaveText("Back");
+      await expect(back).toHaveAttribute("href", "#new");
+      await expect(back.locator("svg")).toBeVisible();
+      const bounds = await back.boundingBox();
+      expect(bounds!.height).toBeGreaterThanOrEqual(44);
+      expect(bounds!.width).toBeGreaterThanOrEqual(44);
+      await back.focus();
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Shift+Tab");
+      await expect(back).toBeFocused();
+      await expect(back).toHaveCSS("outline-style", "solid");
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/#new$/);
+      await expect(page.locator(".mode-card")).toHaveCount(4);
+    }
+  }
+});

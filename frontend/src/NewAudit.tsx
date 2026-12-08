@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { ArrowLeft } from "lucide-react";
 import { api, type Audit } from "./types";
 import { modes, type Mode } from "./Modes";
 import { UploadArea, type Selection, type Slot } from "./UploadArea";
@@ -65,7 +66,10 @@ export function NewAudit({ mode }: { mode: Mode }) {
   }
   return (
     <>
-      <a href="#new">← Choose another analysis</a>
+      <a className="back-link" href="#new" aria-label="Back to audit selection">
+        <ArrowLeft size={20} strokeWidth={2.5} aria-hidden="true" />
+        Back
+      </a>
       <h1>{modes[mode].title}</h1>
       <p>{modes[mode].description}</p>
       <form onSubmit={submit}>
