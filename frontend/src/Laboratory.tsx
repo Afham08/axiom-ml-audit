@@ -61,8 +61,8 @@ export function Lab() {
   return (
     <>
       <small>Experiments</small>
-      <h1>Demo laboratory</h1>
-      <p>Run a seeded fixture and inspect the evidence in its audit report.</p>
+      <h1>Try examples</h1>
+      <p>Choose a sample analysis. Each example opens a report with evidence you can explore.</p>
       <section>
         <h2>Scenarios</h2>
         {data ? (

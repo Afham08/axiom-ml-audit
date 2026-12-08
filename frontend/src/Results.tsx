@@ -123,9 +123,62 @@ function Explorer({ r }: { r: Report }) {
     </>
   );
 }
-export function Results({ id }: { id: string }) {
+function AnalysisSummary({ report }: { report: Report }) {
+  const detected = report.findings.filter((f) => f.status === "detected");
+  const suspected = report.findings.filter((f) => f.status === "suspected");
+  const first = [...detected, ...suspected].sort(
+    (a, b) => sev.indexOf(a.severity) - sev.indexOf(b.severity),
+  )[0];
+  return (
+    <section className="result-summary">
+      <h2>What Axiom found</h2>
+      {Object.entries(report.profiles).map(([side, p]) => (
+        <p key={side}>
+          <strong>
+            {side === "train" ? "Primary dataset" : "Testing dataset"}
+          </strong>{" "}
+          · {p.rows.toLocaleString()} rows and {p.width} columns. {p.duplicates}{" "}
+          duplicate rows and{" "}
+          {Object.values(p.columns).filter((c) => Number(c.missing) > 0).length}{" "}
+          columns with missing values.
+        </p>
+      ))}
+      {report.coverage?.source && (
+        <p>
+          Code inspection covered {report.coverage.source.blocks} blocks.
+          Coverage was {report.coverage.source.state}.
+        </p>
+      )}
+      <p>
+        {detected.length} measured findings and {suspected.length} suspected
+        issues. Suspected issues need your knowledge of how the data was
+        collected.
+      </p>
+      {first ? (
+        <p>
+          <strong>Investigate first</strong> · {first.title}
+          {first.columns.length
+            ? " (" + first.columns.join(", ") + ")"
+            : ""}. {first.correction}
+        </p>
+      ) : (
+        <p>
+          Review the coverage below to see which questions the available files
+          could answer.
+        </p>
+      )}
+    </section>
+  );
+}
+export function Results({
+  id,
+  explorer = false,
+}: {
+  id: string;
+  explorer?: boolean;
+}) {
   const { data, error } = useLoad<Detail>("audits/" + id);
-  const [tab, T] = useState("Findings"),
+  const [tab, T] = useState(explorer ? "Dataset explorer" : "Findings"),
     [filter, F] = useState("issues"),
     [err, E] = useState("");
   if (!data) return <Wait error={error} />;
@@ -133,7 +186,7 @@ export function Results({ id }: { id: string }) {
     if (!confirm("Delete this audit and its saved report?")) return;
     try {
       await api("audits/" + id, { method: "DELETE" });
-      location.hash = "overview";
+      location.hash = "history";
     } catch (e) {
       E(String(e));
     }
@@ -162,6 +215,7 @@ export function Results({ id }: { id: string }) {
       </header>
       {data.status === "completed" ? (
         <>
+          <AnalysisSummary report={data.report} />
           <Stats
             items={[
               ["Completed", data.report.summary.completed || 0],

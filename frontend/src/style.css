@@ -366,3 +366,142 @@ caption {
     max-width: 1380px;
   }
 }
+
+.intro {
+  max-width: 790px;
+  margin: 16px 0 28px;
+}
+.intro h1 {
+  max-width: 720px;
+  font-size: clamp(36px, 4.8vw, 63px);
+  line-height: 1.07;
+  letter-spacing: -0.052em;
+}
+.intro p {
+  font-size: 17px;
+  color: #455d57;
+  max-width: 680px;
+}
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.mode-card {
+  background: white;
+  border: 1px solid #cddbd4;
+  border-radius: 10px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  color: #1e302f;
+}
+.mode-card:hover {
+  border-color: #478876;
+  text-decoration: none;
+  background: #f9fcfa;
+}
+.card-top,
+.card-foot,
+.upload-title,
+.formats,
+.example-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.card-top,
+.card-foot,
+.example-strip {
+  justify-content: space-between;
+}
+.card-top svg,
+.upload-title svg,
+.dropbox svg {
+  color: #236958;
+}
+.card-top {
+  margin-bottom: 20px;
+}
+.mode-card h2,
+.upload-title h2,
+.example-strip h2 {
+  margin: 0;
+}
+.mode-card p {
+  color: #465d56;
+  margin-bottom: 20px;
+}
+.card-foot {
+  margin-top: auto;
+  font-size: 13px;
+  color: #356250;
+}
+.example-strip {
+  background: #e8f0eb;
+  border: 1px solid #cfddd4;
+  border-radius: 10px;
+  padding: 22px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.example-strip p {
+  margin-bottom: 0;
+}
+fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+.upload-area.over .dropbox {
+  background: #e0f2e9;
+  border-color: #21705b;
+}
+.dropbox {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  background: #f5f9f6;
+  border: 1px dashed #8ca99b;
+  border-radius: 8px;
+  padding: 20px;
+}
+.formats {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.formats code {
+  font-size: 12px;
+  border: 1px solid #cad9d0;
+  border-radius: 4px;
+  background: white;
+  padding: 1px 6px;
+}
+.upload-title small {
+  margin-left: auto;
+}
+.selected,
+.column-list,
+.scroll td {
+  overflow-wrap: anywhere;
+}
+.result-summary {
+  border-left: 4px solid #448574;
+}
+form details {
+  margin: 14px 0;
+}
+@media (max-width: 760px) {
+  .mode-grid {
+    grid-template-columns: 1fr;
+  }
+  .intro {
+    margin-top: 6px;
+  }
+  .mode-card {
+    padding: 17px;
+  }
+  .card-top {
+    margin-bottom: 10px;
+  }
+}

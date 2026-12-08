@@ -19,3 +19,7 @@ Token count per logical statement, AST depth, scope-copy work and distinct sourc
 ## Release review
 
 Malformed notebook schema errors return a generic validation message. A regression test checks that the cell content stays out of application logs. Top-category lists omit declared identifiers and columns flagged as identifier-like or high-cardinality. Other aggregates, class labels and source excerpts still warrant review before export. Dependency scan scope and residual risks are recorded in [the release audit](RELEASE_AUDIT.md).
+
+## Guided dataset inspection
+
+POST /api/datasets/inspect uses the same upload-size, table-shape and parser checks as analysis. At most two inspection calls parse tables concurrently. The default response contains row count and column names. The optional sample returns at most three rows by six columns with 80 characters per value. Responses use Cache-Control: no-store. The inspector does not write rows, previews or filenames to SQLite. A user viewing the preview can see sensitive values on screen.

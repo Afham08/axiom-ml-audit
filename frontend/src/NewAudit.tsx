@@ -1,99 +1,185 @@
-import React, { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { api, type Audit } from "./types";
-export function NewAudit() {
-  const [busy, setBusy] = useState(false),
+import { modes, type Mode } from "./Modes";
+import { UploadArea, type Selection, type Slot } from "./UploadArea";
+
+export function NewAudit({ mode }: { mode: Mode }) {
+  const [files, setFiles] = useState<Record<Slot, Selection>>({
+    train: {},
+    test: {},
+    source: {},
+  });
+  const [target, setTarget] = useState(""),
+    [busy, setBusy] = useState(false),
     [error, setError] = useState("");
-  async function submit(e: React.FormEvent<HTMLFormElement>) {
+  const hasData = mode !== "code",
+    hasTest = mode === "compare" || mode === "workflow",
+    hasCode = mode === "code" || mode === "workflow";
+  function update(slot: Slot, value: Selection) {
+    if (slot === "train" && !value.info) setTarget("");
+    setFiles((old) => ({ ...old, [slot]: value }));
+    setError("");
+  }
+  const ready =
+    (!hasData || files.train.info) &&
+    (mode !== "compare" || files.test.info) &&
+    (!hasCode || files.source.file) &&
+    (!files.test.file || files.test.info) &&
+    Object.values(files).every((v) => !v.error);
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = new FormData(e.currentTarget),
-      body = new FormData(),
-      options: Record<string, unknown> = {};
-    for (const [k, v] of form) {
-      if (v instanceof File) {
-        if (v.name) body.set(k, v);
-      } else if (v.trim())
-        options[k] = ["exclude", "available_at_prediction"].includes(k)
+    if (!ready || busy) return;
+    const options: Record<string, unknown> = {},
+      body = new FormData();
+    for (const [key, v] of new FormData(e.currentTarget)) {
+      if (typeof v === "string" && v.trim())
+        options[key] = ["exclude", "available_at_prediction"].includes(key)
           ? v.split(",").map((s) => s.trim())
           : v;
     }
+    for (const [key, v] of Object.entries(files))
+      if (v.file) body.set(key, v.file);
     body.set("options", JSON.stringify(options));
     setBusy(true);
     setError("");
     try {
-      const res = await api<Audit>("audits", { method: "POST", body });
-      location.hash = "audit/" + res.id;
+      const r = await api<Audit>("audits", { method: "POST", body });
+      location.hash = "audit/" + r.id;
     } catch (e) {
       setError(String(e));
     } finally {
       setBusy(false);
     }
   }
+  function area(slot: Slot, title: string, help: string, optional = false) {
+    return (
+      <UploadArea
+        slot={slot}
+        title={title}
+        help={help}
+        optional={optional}
+        value={files[slot]}
+        onChange={(v) => update(slot, v)}
+      />
+    );
+  }
   return (
     <>
-      <small>Workspace</small>
-      <h1>New audit</h1>
-      <p>Analyze tabular data, Python source, or both.</p>
+      <a href="#new">← Choose another analysis</a>
+      <h1>{modes[mode].title}</h1>
+      <p>{modes[mode].description}</p>
       <form onSubmit={submit}>
-        <section>
-          <h2>Inputs</h2>
-          {[
-            ["train", "Training dataset", ".csv,.parquet"],
-            ["test", "Testing dataset", ".csv,.parquet"],
-            ["source", "Python or notebook", ".py,.ipynb"],
-          ].map(([id, label, accept]) => (
-            <label key={id}>
-              {label}
-              <input type="file" name={id} accept={accept} />
-            </label>
-          ))}
-          <small>8 MiB per dataset · 512 KiB source</small>
-        </section>
-        <section>
-          <h2>Evaluation design</h2>
-          <div className="grid">
-            <label>
-              <input type="checkbox" name="returning_entities" value="true" />
-              Returning identifiers are expected
-            </label>
-            <label>
-              Split design
-              <select name="split">
-                <option>unspecified</option>
-                <option>random</option>
-                <option>chronological</option>
-                <option>grouped</option>
-              </select>
-            </label>
-            <label>
-              Task
-              <select name="task">
-                <option>classification</option>
-                <option>regression</option>
-              </select>
-            </label>
-            {[
-              ["target", "Target column"],
-              ["identifier", "Identifier column"],
-              ["group", "Group column"],
-              ["time", "Time column (chronological split)"],
-              ["exclude", "Excluded columns (comma-separated)"],
-              [
-                "available_at_prediction",
-                "Known prediction-time columns (comma-separated)",
-              ],
-              ["metric", "Reported metric (accuracy, mae or rmse)"],
-              ["prediction", "Test prediction column"],
-              ["reported", "Reported metric value"],
-            ].map(([id, label]) => (
-              <label key={id}>
-                {label}
-                <input name={id} />
+        <fieldset disabled={busy}>
+          {hasData &&
+            area(
+              "train",
+              mode === "dataset" ? "Dataset" : "Training dataset",
+              "Inspect column types, missing values, duplicates and unusual values.",
+            )}
+          {hasTest &&
+            area(
+              "test",
+              "Testing dataset",
+              "Compare these held-out rows with training data for overlap and distribution differences.",
+              mode === "workflow",
+            )}
+          {hasCode &&
+            area(
+              "source",
+              "Machine learning source code",
+              "Check preprocessing and evaluation steps in a Python script or notebook. Uploaded code is never executed.",
+            )}
+          {hasData && (
+            <section>
+              <label>
+                Target column (optional)
+                <select
+                  name="target"
+                  value={target}
+                  disabled={!files.train.info}
+                  onChange={(e) => setTarget(e.target.value)}
+                >
+                  <option value="">No target selected</option>
+                  {files.train.info?.columns.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
               </label>
-            ))}
-          </div>
-        </section>
-        {error && <p role="alert">{error}</p>}
-        <button disabled={busy}>{busy ? "Analyzing…" : "Run audit"}</button>
+              <p>
+                The outcome your model is trying to predict. Leave this blank
+                for general data quality checks.
+              </p>
+              <details>
+                <summary>Advanced settings</summary>
+                <div className="grid">
+                  <label>
+                    Task
+                    <select name="task">
+                      <option>classification</option>
+                      <option>regression</option>
+                    </select>
+                  </label>
+                  <label>
+                    Split design
+                    <select name="split">
+                      {[
+                        "unspecified",
+                        "random",
+                        "chronological",
+                        "grouped",
+                      ].map((k) => (
+                        <option key={k}>{k}</option>
+                      ))}
+                    </select>
+                  </label>
+                  {[
+                    ["identifier", "Identifier column"],
+                    ["group", "Group column"],
+                    ["time", "Time column"],
+                    ["exclude", "Excluded columns (comma-separated)"],
+                    [
+                      "available_at_prediction",
+                      "Known prediction-time columns (comma-separated)",
+                    ],
+                    ["metric", "Reported metric (accuracy, mae or rmse)"],
+                    ["prediction", "Test prediction column"],
+                    ["reported", "Reported metric value"],
+                  ].map(([name, label]) => (
+                    <label key={name}>
+                      {label}
+                      <input name={name} />
+                    </label>
+                  ))}
+                  <label>
+                    <input
+                      type="checkbox"
+                      name="returning_entities"
+                      value="true"
+                    />
+                    Returning identifiers are expected
+                  </label>
+                </div>
+              </details>
+            </section>
+          )}
+          {!hasData && (
+            <details>
+              <summary>Advanced settings</summary>
+              <label>
+                Known target column (optional)
+                <input name="target" />
+              </label>
+              <p>
+                Enter the outcome name if you want Axiom to check for explicit
+                use of it in the code.
+              </p>
+            </details>
+          )}
+          {error && <p role="alert">{error}</p>}
+          <button disabled={!ready || busy}>
+            {busy ? "Analyzing…" : "Run analysis"}
+          </button>
+        </fieldset>
       </form>
     </>
   );

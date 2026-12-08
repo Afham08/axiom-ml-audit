@@ -180,6 +180,34 @@ def detectors():
     return DETECTORS
 
 
+inspection_slots = BoundedSemaphore(2)
+
+
+@app.post("/api/datasets/inspect")
+def inspect_dataset(dataset: UploadFile = File(...), preview: bool = Form(False)):
+    if not inspection_slots.acquire(blocking=False):
+        raise HTTPException(429, "Dataset inspection is busy. Please try again.")
+    try:
+        table = read_table(dataset.filename or "", dataset.file.read(MAX_BYTES + 1))
+        if any(not isinstance(c, str) or not c.strip() for c in table.columns):
+            raise ValueError("Invalid column names.")
+        result = dict(rows=len(table), columns=table.columns.tolist())
+        if preview:
+            cells = table.iloc[:3, :6].astype("string").fillna("")
+            result["preview"] = [
+                [value[:80] for value in row]
+                for row in cells.itertuples(index=False, name=None)
+            ]
+        return JSONResponse(result, headers={"Cache-Control": "no-store"})
+    except (ValueError, OverflowError, OSError):
+        raise HTTPException(
+            422,
+            "Cannot read this dataset. Use a valid UTF-8 CSV or flat Parquet table within the upload limits.",
+        ) from None
+    finally:
+        inspection_slots.release()
+
+
 @app.post("/api/audits", status_code=201)
 def create(
     train: UploadFile | None = File(None),

@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Activity,
+  History as HistoryIcon,
+  Table2,
   LayoutDashboard,
   FilePlus2,
   FlaskConical,
@@ -10,7 +12,8 @@ import {
   Database,
   ChevronRight,
 } from "lucide-react";
-import { Overview } from "./Overview";
+import { Overview, History } from "./Overview";
+import { modes, ModeCards, type Mode } from "./Modes";
 import { NewAudit } from "./NewAudit";
 const Results = lazy(() =>
   import("./Results").then((m) => ({ default: m.Results })),
@@ -19,11 +22,13 @@ import { Lab, Bench } from "./Laboratory";
 import { Docs } from "./Docs";
 import "./style.css";
 const nav = [
-  ["overview", "Overview", LayoutDashboard],
-  ["new", "New audit", FilePlus2],
-  ["lab", "Demo laboratory", FlaskConical],
+  ["overview", "Home", LayoutDashboard],
+  ["new", "Analyze files", FilePlus2],
+  ["explorer", "Data explorer", Table2],
+  ["history", "Analysis history", HistoryIcon],
+  ["lab", "Try examples", FlaskConical],
   ["benchmark", "Benchmarks", ChartNoAxesCombined],
-  ["docs", "Documentation", BookOpen],
+  ["docs", "Help & guides", BookOpen],
 ] as const;
 const route = () => location.hash.slice(1) || "overview";
 function App() {
@@ -33,18 +38,24 @@ function App() {
     window.addEventListener("hashchange", f);
     return () => window.removeEventListener("hashchange", f);
   }, []);
+  const [area, item, view] = path.split("/");
   return (
     <div className="shell">
       <aside>
         <a className="brand" href="#overview">
-          <img src="/brand/axiom-logo.svg" alt="AXIOM" width="136" height="32" />
+          <img
+            src="/brand/axiom-logo.svg"
+            alt="AXIOM"
+            width="136"
+            height="32"
+          />
         </a>
         <small>Reliability console</small>
         <nav>
           {nav.map(([k, label, Icon]) => (
             <a
               key={k}
-              aria-current={path === k ? "page" : undefined}
+              aria-current={area === k ? "page" : undefined}
               href={"#" + k}
             >
               <Icon size={17} />
@@ -59,15 +70,25 @@ function App() {
       <main>
         <div className="crumb">
           <Activity size={15} /> Reliability console <ChevronRight size={13} />
-          {nav.find((n) => n[0] === path)?.[1] || "Audit report"}
+          {nav.find((n) => n[0] === area)?.[1] || "Audit report"}
         </div>
         <article key={path}>
           {path.startsWith("audit/") ? (
             <Suspense fallback={<p role="status">Loading report…</p>}>
-              <Results id={path.slice(6)} />
+              <Results id={item} explorer={view === "explorer"} />
             </Suspense>
-          ) : path === "new" ? (
-            <NewAudit />
+          ) : area === "new" ? (
+            Object.hasOwn(modes, item) ? (
+              <NewAudit mode={item as Mode} />
+            ) : (
+              <>
+                <h1>Analyze files</h1>
+                <p>Choose what you want to check.</p>
+                <ModeCards />
+              </>
+            )
+          ) : area === "history" || area === "explorer" ? (
+            <History explorer={area === "explorer"} />
           ) : path === "lab" ? (
             <Lab />
           ) : path === "benchmark" ? (

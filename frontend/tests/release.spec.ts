@@ -23,7 +23,7 @@ test("contamination counts, exports and deletion agree", async ({
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
-    if (m.type() === "error") errors.push(m.location().url+' '+m.text());
+    if (m.type() === "error") errors.push(m.location().url + " " + m.text());
   });
   page.on("requestfailed", (r) => {
     if (r.failure()?.errorText !== "net::ERR_ABORTED") errors.push(r.url());
@@ -52,7 +52,7 @@ test("contamination counts, exports and deletion agree", async ({
   page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Delete audit" }).click();
   await expect(
-    page.getByRole("heading", { name: "Audit overview" }),
+    page.getByRole("heading", { name: "Analysis history" }),
   ).toBeVisible();
   expect((await request.get(path + "/report")).status()).toBe(404);
   expect(errors).toEqual([]);
@@ -103,26 +103,28 @@ test("shift and controlled metrics match the API", async ({
 test("unsupported source and invalid upload communicate coverage and errors", async ({
   page,
 }) => {
-  await page.goto("/#new");
-  const input = page.getByLabel("Python or notebook");
+  await page.goto("/#new/code");
+  const input = page.locator(
+    'input[aria-label="Machine learning source code"]',
+  );
   await input.setInputFiles({
     name: "dynamic.py",
     mimeType: "text/plain",
     buffer: Buffer.from("getattr(estimator,operation)(rows)"),
   });
-  await page.getByRole("button", { name: "Run audit" }).click();
+  await page.getByRole("button", { name: "Run analysis" }).click();
   await expect(page.getByText(/Source unsupported/)).toBeVisible();
   await expect(
     page.getByText("No issues detected in the completed checks."),
   ).toHaveCount(0);
-  await page.goto("/#new");
-  await page
-    .getByLabel("Training dataset")
-    .setInputFiles({
-      name: "empty.csv",
-      mimeType: "text/csv",
-      buffer: Buffer.alloc(0),
-    });
-  await page.getByRole("button", { name: "Run audit" }).click();
+  await page.goto("/#new/dataset");
+  await page.locator('input[aria-label="Dataset"]').setInputFiles({
+    name: "empty.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.alloc(0),
+  });
+  await expect(
+    page.getByRole("button", { name: "Run analysis" }),
+  ).toBeDisabled();
   await expect(page.getByRole("alert")).toContainText("Invalid input");
 });

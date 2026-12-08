@@ -1,72 +1,97 @@
-import { ChevronRight, FilePlus2, ScanLine } from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
 import { useLoad, Wait, Stats } from "./shared";
 import type { Audit, Detail } from "./types";
+import { ModeCards } from "./Modes";
+
 export function Overview() {
-  const { data, error } = useLoad<Audit[]>("audits"),
-    registry = useLoad<Record<string, string>>("detectors");
-  const latest = data?.find((a) => a.status === "completed");
   return (
     <>
-      <header>
+      <header className="intro">
         <div>
-          <small>Workspace</small>
-          <h1>Audit overview</h1>
-          <p>Reliable models begin with reliable foundations.</p>
+          <h1>Understand your data. Trust your models.</h1>
+          <p>
+            Axiom analyzes datasets and machine learning code to find data
+            quality issues, potential leakage and unreliable evaluation
+            practices.
+          </p>
         </div>
-        <a className="primary" href="#new">
-          <FilePlus2 size={16} />
-          New audit
-        </a>
       </header>
-      {!data ? (
-        <Wait error={error} />
-      ) : (
-        <>
-          <Stats
-            items={[
-              ["Saved audits", data.length],
-              [
-                "Checks completed",
-                data.reduce((s, a) => s + (a.summary.completed || 0), 0),
-              ],
-              [
-                "Supported detectors",
-                registry.data ? Object.keys(registry.data).length : "—",
-              ],
-            ]}
-          />
-          <section>
-            <h2>Audit history</h2>
-            {data.length === 0 ? (
-              <div className="empty">
-                <ScanLine />
-                <h3>Your audit history starts here</h3>
-                <p>
-                  Analyze a dataset or source file, or try a reproducible demo.
-                </p>
-                <a href="#lab">Open demo laboratory →</a>
-              </div>
-            ) : (
-              data.map((a) => (
-                <a className="row" key={a.id} href={"#audit/" + a.id}>
-                  <span>
-                    <b>{a.name}</b>
-                    <small>{new Date(a.created).toLocaleString()}</small>
-                  </span>
-                  <span>
-                    {a.status} <ChevronRight size={14} />
-                  </span>
-                </a>
-              ))
-            )}
-          </section>
-          {latest && <Recent id={latest.id} />}
-        </>
-      )}
-      {registry.error && <Wait error={registry.error} />}
+      <ModeCards />
+      <div className="example-strip">
+        <div>
+          <h2>Try an example</h2>
+          <p>
+            Explore a sample workflow with a known issue and see how to read its
+            evidence.
+          </p>
+        </div>
+        <a className="primary" href="#lab">
+          Try an example <ArrowRight size={16} />
+        </a>
+      </div>
     </>
   );
 }
+export function History({ explorer = false }: { explorer?: boolean }) {
+  const { data, error } = useLoad<Audit[]>("audits");
+  const registry = useLoad<Record<string, string>>("detectors");
+  const latest = data?.find((a) => a.status === "completed");
+  const rows = explorer ? data?.filter((a) => a.status === "completed") : data;
+  return (
+    <>
+      <h1>{explorer ? "Data explorer" : "Analysis history"}</h1>
+      <p>
+        {explorer
+          ? "Choose a completed analysis to explore its dataset profiles. Source-only analyses have no dataset profile."
+          : "Open a saved analysis to review its findings and exports."}
+      </p>
+      {!explorer && data && (
+        <Stats
+          items={[
+            ["Saved audits", data.length],
+            [
+              "Checks completed",
+              data.reduce((s, a) => s + (a.summary.completed || 0), 0),
+            ],
+            [
+              "Supported detectors",
+              registry.data ? Object.keys(registry.data).length : "—",
+            ],
+          ]}
+        />
+      )}
+      <section>
+        {!rows ? (
+          <Wait error={error} />
+        ) : rows.length ? (
+          rows.map((a) => (
+            <a
+              className="row"
+              key={a.id}
+              href={"#audit/" + a.id + (explorer ? "/explorer" : "")}
+            >
+              <span>
+                <b>{a.name}</b>
+                <small>{new Date(a.created).toLocaleString()}</small>
+              </span>
+              <span>
+                {a.status}
+                <ChevronRight size={16} />
+              </span>
+            </a>
+          ))
+        ) : (
+          <p>
+            No analyses to show. <a href="#new">Analyze files</a> or{" "}
+            <a href="#lab">try an example</a>.
+          </p>
+        )}
+      </section>
+      {!explorer && latest && <Recent id={latest.id} />}
+    </>
+  );
+}
+
 function Recent({ id }: { id: string }) {
   const { data, error } = useLoad<Detail>("audits/" + id);
   return (

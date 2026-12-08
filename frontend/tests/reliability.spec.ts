@@ -6,19 +6,30 @@ for (const width of [390, 1280]) {
     "review the independent source and export at " + width,
     async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto("/#new");
-      await expect(page).toHaveTitle("Axiom — Machine Learning Reliability Auditor");
+      await page.goto("/#new/code");
+      await expect(page).toHaveTitle(
+        "Axiom — Machine Learning Reliability Auditor",
+      );
       const logo = page.getByRole("img", { name: "AXIOM" });
       await expect(logo).toBeVisible();
-      await expect.poll(() => logo.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+      await expect
+        .poll(() =>
+          logo.evaluate((el) => (el as HTMLImageElement).naturalWidth),
+        )
+        .toBeGreaterThan(0);
       const icon = await page.locator('link[rel="icon"]').getAttribute("href");
       expect(icon).toBe("/brand/favicon.svg");
-      expect((await page.request.get(icon!)).headers()["content-type"]).toContain("image/svg+xml");
+      expect(
+        (await page.request.get(icon!)).headers()["content-type"],
+      ).toContain("image/svg+xml");
       await page
-        .getByLabel("Python or notebook")
+        .locator('input[aria-label="Machine learning source code"]')
         .setInputFiles(resolve("../examples/independent_preprocessing.py"));
-      await page.getByRole("button", { name: "Run audit" }).click();
-      await page.getByText("Full-data operation feeds a split").click();
+      await page.getByRole("button", { name: "Run analysis" }).click();
+      await page
+        .locator("summary")
+        .filter({ hasText: "Full-data operation feeds a split" })
+        .click();
       await expect(page.locator("pre.source")).toContainText(
         "scaler.fit_transform(X)",
       );
@@ -43,14 +54,18 @@ for (const width of [390, 1280]) {
           (f: { detector: string }) => f.detector === "static.before_split",
         ).evidence.line,
       ).toBe(7);
-      await page.getByRole("link", { name: "Overview", exact: true }).click();
+      await page
+        .getByRole("link", { name: "Analysis history", exact: true })
+        .click();
       await page.reload();
-      await expect(page.locator('a.row[href="#audit/' + id + '"]')).toBeVisible();
+      await expect(
+        page.locator('a.row[href="#audit/' + id + '"]'),
+      ).toBeVisible();
       await page.goto(url);
       page.once("dialog", (d) => d.accept());
       await page.getByRole("button", { name: "Delete audit" }).click();
       await expect(
-        page.getByRole("heading", { name: "Audit overview" }),
+        page.getByRole("heading", { name: "Analysis history" }),
       ).toBeVisible();
       await expect(page.locator('a[href="#audit/' + id + '"]')).toHaveCount(0);
     },
@@ -77,7 +92,10 @@ test("clean demo, structured target measurements and readable scenarios", async 
     .filter({ hasText: "Target Leakage" })
     .getByRole("button")
     .click();
-  await page.getByText("Potential target proxy").click();
+  await page
+    .locator("summary")
+    .filter({ hasText: "Potential target proxy" })
+    .click();
   await expect(
     page.getByText("Pearson correlation", { exact: true }),
   ).toBeVisible();

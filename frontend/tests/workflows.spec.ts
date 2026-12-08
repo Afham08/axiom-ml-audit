@@ -2,16 +2,14 @@ import { test, expect } from "@playwright/test";
 for (const width of [390, 1280]) {
   test("upload, inspect and delete at " + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
-    await page.goto("/#new");
-    await page
-      .getByLabel("Training dataset")
-      .setInputFiles({
-        name: "train.csv",
-        mimeType: "text/csv",
-        buffer: Buffer.from("x,label\n1,1\n2,0\n"),
-      });
-    await page.getByLabel("Target column").fill("label");
-    await page.getByRole("button", { name: "Run audit" }).click();
+    await page.goto("/#new/dataset");
+    await page.locator('input[aria-label="Dataset"]').setInputFiles({
+      name: "train.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from("x,label\n1,1\n2,0\n"),
+    });
+    await page.getByLabel("Target column").selectOption("label");
+    await page.getByRole("button", { name: "Run analysis" }).click();
     await expect(
       page.getByRole("heading", { name: "Local audit" }),
     ).toBeVisible();
@@ -27,7 +25,7 @@ for (const width of [390, 1280]) {
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Delete audit" }).click();
     await expect(
-      page.getByRole("heading", { name: "Audit overview" }),
+      page.getByRole("heading", { name: "Analysis history" }),
     ).toBeVisible();
   });
 }
@@ -38,8 +36,13 @@ test("run a demo and read the benchmark", async ({ page }) => {
     .filter({ hasText: "target" })
     .getByRole("button")
     .click();
-  await expect(page.getByText("Potential target proxy")).toBeVisible();
-  await page.getByText("Potential target proxy").click();
+  await expect(
+    page.locator("summary").filter({ hasText: "Potential target proxy" }),
+  ).toBeVisible();
+  await page
+    .locator("summary")
+    .filter({ hasText: "Potential target proxy" })
+    .click();
   await expect(page.getByText("Suggested correction")).toBeVisible();
   await page.getByRole("link", { name: "Benchmarks" }).click();
   await expect(

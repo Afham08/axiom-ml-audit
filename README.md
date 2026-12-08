@@ -10,6 +10,19 @@ A model can score well because it learned a generalizable relationship, saw the 
 
 ![A distribution-shift finding expanded in the running local dashboard, using synthetic data](docs/images/shift-report.png)
 
+## Guided analysis
+
+Choose a dataset, a train/test comparison, a source check or a complete workflow on Home. Each upload area accepts one file by drag-and-drop or **Browse files**.
+
+| Upload area | Supported formats | Maximum per file |
+|---|---|---|
+| Dataset, training dataset or testing dataset | UTF-8 CSV (.csv), flat Parquet (.parquet) | 8 MiB |
+| Machine learning source code | Python (.py), Jupyter Notebook (.ipynb) | 512 KiB |
+
+A comparison needs both datasets. A complete workflow needs training data and source, with an optional testing dataset. The local inspector shows dimensions and column names. Choose a target if you want checks that require an outcome. **Preview sample values** reveals up to three rows and six columns, with up to 80 characters per value. Inspection creates no history entry. **Run analysis** saves a report. Use **Analysis history** to reopen it or **Data explorer** to inspect column profiles.
+
+[Home screenshot](docs/images/guided-home.png) · [Dataset upload screenshot](docs/images/guided-upload.png)
+
 ## How an audit runs
 
 ```mermaid
@@ -44,7 +57,7 @@ In a second terminal in the repository root:
 npm.cmd --prefix frontend run dev
 ```
 
-Open [the dashboard](http://127.0.0.1:5173). Start with **Demo laboratory → Target Leakage → Run demo**. Expand the proxy finding and inspect its held-out score and equal-value fraction. Switch to Dataset explorer to compare the partitions. The JSON report link exports the same evidence displayed by the console. API routes and schemas are available in [OpenAPI](http://127.0.0.1:8000/openapi.json).
+Open [the dashboard](http://127.0.0.1:5173). Start with **Try examples → Target Leakage → Run demo**. Expand the proxy finding and inspect its held-out score and equal-value fraction. Switch to Dataset explorer to compare the partitions. The JSON report link exports the same evidence displayed by the console. API routes and schemas are available in [OpenAPI](http://127.0.0.1:8000/openapi.json).
 
 ## Terminal workflows
 
@@ -92,7 +105,7 @@ The original 82 labeled pairs now produce 12 true positives and 70 true negative
 
 ### Verify the reported function regression
 
-Upload `examples/independent_preprocessing.py` under **New audit → Python or notebook**, or run these commands after the locked setup:
+Upload `examples/independent_preprocessing.py` under **Analyze files → Check machine learning code**, or run these commands after the locked setup:
 
 ```powershell
 .\.venv\Scripts\axiom-audit audit-code examples/independent_preprocessing.py --json
@@ -122,7 +135,7 @@ Read [the walkthrough](CODEBASE_WALKTHROUGH.md) alongside [the learning guide](L
 
 ## Scope and privacy
 
-The API is designed for a single trusted local user. The analysis path requires no network calls or credentials. Source files are parsed as syntax. Saved reports contain aggregate statistics, category labels, column names and selected code snippets that can be sensitive. Dataset previews, fuzzy duplicate search, general cross-function analysis and general model evaluation are outside this release. Group/time metadata limits the single-feature holdout. Absence of findings leaves untested risks. [Security model](SECURITY.md)
+The API is designed for a single trusted local user. The analysis path requires no network calls or credentials. Source files are parsed as syntax. Saved reports contain aggregate statistics, category labels, column names and selected code snippets that can be sensitive. Fuzzy duplicate search, general cross-function analysis and general model evaluation are outside this release. Group/time metadata limits the single-feature holdout. Absence of findings leaves untested risks. [Security model](SECURITY.md)
 
 Original project code is available under the [MIT license](LICENSE). NumPy, Pandas, SciPy, scikit-learn, PyArrow, nbformat, Pydantic, FastAPI, React and the other dependencies retain their respective licenses.
 

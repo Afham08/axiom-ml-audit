@@ -66,3 +66,7 @@ The former DataLeak product now uses Axiom branding, the axiom_ml_audit package 
 The case ledgers matched after excluding runtime. The extra Python test covers legacy database selection, precedence of the new setting and exact retrieval of stored JSON. A read-only comparison across all columns of the seven original SQLite rows matched before and after startup. Edge opened all seven reports and their JSON endpoints, then checked the five dashboard routes without observed console or HTTP errors. Mobile and desktop automation exercised upload, finding evidence, exports and deletion using a separate test database.
 
 Ruff, mypy, TypeScript, Vite and the wheel build passed. An isolated wheel install exposed the new CLI and all three packaged benchmark snapshots. The standalone CLI identified the independent example at line 7. The Windows development environment now has a single active project distribution. Docker execution was unavailable and hosted Actions were not run.
+
+## Guided analysis
+
+Reproduced 97 Python and 9 Edge tests before editing. The guided interface passed 101 Python tests and 12 Edge tests, including optional target selection, drag-and-drop, separate format and size limits, preview privacy, comparison and complete-workflow uploads. Ruff, mypy, TypeScript and Vite passed. Original, expanded and frozen source benchmark outputs matched baseline after excluding timings. The home and upload screenshots in docs/images use synthetic data.

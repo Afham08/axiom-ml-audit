@@ -71,3 +71,34 @@ def test_lab_and_health(client):
     assert client.post("/api/demo/run?scenario=target").status_code == 201
     assert client.post("/api/demo/run?scenario=unknown").status_code == 422
     assert client.get("/api/benchmarks").json()["cases"]
+
+
+def test_inspection_is_private_and_bounded(client):
+    files = {
+        "dataset": ("example.CSV", b"feature,answer\nprivate,yes\n2,no\n3,no\n4,yes\n")
+    }
+    response = client.post("/api/datasets/inspect", files=files)
+    assert response.json() == {"rows": 4, "columns": ["feature", "answer"]}
+    assert response.headers["cache-control"] == "no-store"
+    preview = client.post(
+        "/api/datasets/inspect", files=files, data={"preview": "true"}
+    ).json()
+    assert preview["preview"] == [["private", "yes"], ["2", "no"], ["3", "no"]]
+    assert client.get("/api/audits").json() == []
+
+
+@pytest.mark.parametrize(
+    "name,content",
+    [
+        ("script.py", b"x=1"),
+        ("bad.parquet", b"bad"),
+        ("big.csv", b"x" * (8 * 1024**2 + 1)),
+    ],
+)
+def test_inspection_rejects_invalid_dataset(client, name, content):
+    assert (
+        client.post(
+            "/api/datasets/inspect", files={"dataset": (name, content)}
+        ).status_code
+        == 422
+    )
