@@ -1,6 +1,6 @@
-# Study DataLeak through one evaluation
+# Study Axiom through one evaluation
 
-Begin with `dataleak demo target --json`. Find the `final_label` feature, write down its equality fraction, then ask when that value would exist in a deployed system. The audit measures equality. Knowing the label is finalized after the prediction makes that equality a deployment problem.
+Begin with `axiom-audit demo target --json`. Find the `final_label` feature, write down its equality fraction, then ask when that value would exist in a deployed system. The audit measures equality. Knowing the label is finalized after the prediction makes that equality a deployment problem.
 
 The exercises below pair each concept with a small example, its implementation boundary and a question to investigate. Numerical definitions and thresholds are in ALGORITHMS.md.
 
@@ -8,13 +8,13 @@ The exercises below pair each concept with a small example, its implementation b
 
 | Concept | Example and intuition | Where to study it and what to question |
 |---|---|---|
-| Target leakage | A discharge outcome predicts the same patient's outcome at admission. The test set can also contain this unavailable field, so even a perfectly separated holdout looks excellent. | `dataleak/lab.py::experiments` trains with and without the outcome. Ask which features would be available at prediction time. |
-| Contamination | One patient visit appears in both partitions. Reusing a near-identical example can reward memorization. Rows from different visits may legitimately share a patient if the task predicts a returning patient's next visit. | `dataleak/overlap.py::overlap`. Ask whether the deployment unit is a row, patient or site. |
-| Train/test split | Use 400 examples to fit weights, reserve 160 for evaluation. A held-out score estimates performance only for populations resembling those held-out observations. | `dataleak/lab.py::fixture` and `target.py::associations`. Ask how random splitting changes the question for time series. |
-| Cross-validation | Five folds fit five distinct models. Every held-out fold must be excluded from fitting imputation, scaling and feature selection. | `dataleak/static.py::scan` recognizes cross_val_score and related calls on precomputed inputs. Ask what information leaks from a global mean. |
+| Target leakage | A discharge outcome predicts the same patient's outcome at admission. The test set can also contain this unavailable field, so even a perfectly separated holdout looks excellent. | `axiom_ml_audit/lab.py::experiments` trains with and without the outcome. Ask which features would be available at prediction time. |
+| Contamination | One patient visit appears in both partitions. Reusing a near-identical example can reward memorization. Rows from different visits may legitimately share a patient if the task predicts a returning patient's next visit. | `axiom_ml_audit/overlap.py::overlap`. Ask whether the deployment unit is a row, patient or site. |
+| Train/test split | Use 400 examples to fit weights, reserve 160 for evaluation. A held-out score estimates performance only for populations resembling those held-out observations. | `axiom_ml_audit/lab.py::fixture` and `target.py::associations`. Ask how random splitting changes the question for time series. |
+| Cross-validation | Five folds fit five distinct models. Every held-out fold must be excluded from fitting imputation, scaling and feature selection. | `axiom_ml_audit/static.py::scan` recognizes cross_val_score and related calls on precomputed inputs. Ask what information leaks from a global mean. |
 | Pipeline | make_pipeline(StandardScaler(), LogisticRegression()) learns the scaler and model together on each fit. Transforming held-out rows reuses training parameters. | Compare `examples/clean.py` and `examples/preprocessing_before_split.py` at module scope. Ask why evaluation can be invalid even when these examples return similar scores. |
-| Metrics | 99 negatives and 1 positive allow 99% accuracy by predicting only negatives. Minority recall is zero. Balanced accuracy averages the recalls equally. | `dataleak/engine.py::audit`, `target.py::associations`. Ask which outcome is more costly to miss. |
-| Score verification | For a two-row test table, one correct label gives 0.5 accuracy. Reconstructing this number catches cohort or metric reporting mistakes. | `dataleak/evaluation.py::verify_score`. Ask whether the supplied predictions were aligned or generated independently of labels. |
+| Metrics | 99 negatives and 1 positive allow 99% accuracy by predicting only negatives. Minority recall is zero. Balanced accuracy averages the recalls equally. | `axiom_ml_audit/engine.py::audit`, `target.py::associations`. Ask which outcome is more costly to miss. |
+| Score verification | For a two-row test table, one correct label gives 0.5 accuracy. Reconstructing this number catches cohort or metric reporting mistakes. | `axiom_ml_audit/evaluation.py::verify_score`. Ask whether the supplied predictions were aligned or generated independently of labels. |
 
 ## Association and profiling
 
@@ -36,7 +36,7 @@ The exercises below pair each concept with a small example, its implementation b
 | Population Stability Index | Make bins using training quantiles, then compare the shares in those same bins at test time. Smoothing avoids the logarithm of zero. | `shift.py::compare`. Why would building separate test bins hide a shift? |
 | Jensen–Shannon divergence | Two categorical distributions concentrated on different categories have divergence 1 bit. The union of support preserves new categories. | `shift.py::compare`. Why report unseen fraction alongside divergence for an ID field? |
 | Hypothesis testing | Under an equal-distributions null, a p-value describes how extreme the statistic would be given the test assumptions. | `shift.py::compare`. Why withhold chi-square inference when expected counts are small? |
-| Effect size | A small CDF difference can have a tiny p-value in a very large dataset. DataLeak also checks how large the difference is. | `shift.py::compare`. Which domain-specific effect would justify retraining? |
+| Effect size | A small CDF difference can have a tiny p-value in a very large dataset. Axiom also checks how large the difference is. | `shift.py::compare`. Which domain-specific effect would justify retraining? |
 | Multiple comparisons | Testing many columns increases false discoveries. Sort the p-values and adjust them using both the number tested and rank. | `shift.py::compare` implements BH. What is the difference between a false discovery rate and the probability any one flagged column is wrong? |
 
 ## From source text to a user-visible report
@@ -59,7 +59,7 @@ Export the duplicates fixture using the README command. Before running the audit
 
 ## Trace the independently reported function
 
-Open `examples/independent_preprocessing.py` beside `dataleak/source_flow.py`. In V1, the visitor returned immediately on FunctionDef, so it never saw the estimator or its inputs. The no-match fallback still recorded a pass. The exact example was added as a red regression before changing the implementation.
+Open `examples/independent_preprocessing.py` beside `axiom_ml_audit/source_flow.py`. In V1, the visitor returned immediately on FunctionDef, so it never saw the estimator or its inputs. The no-match fallback still recorded a pass. The exact example was added as a red regression before changing the implementation.
 
 1. Follow `Flow.block` as it enters train_model. X and y are local parameters. A neighboring function can use the same names independently.
 2. Follow `Flow.value` through the StandardScaler constructor and scaler.fit_transform(X). The assignment replaces local X with a value carrying the line-7 transformation origin. The next train_test_split reads that binding before assigning its four outputs.

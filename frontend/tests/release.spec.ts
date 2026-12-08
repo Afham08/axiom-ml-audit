@@ -45,6 +45,8 @@ test("contamination counts, exports and deletion agree", async ({
   const event = page.waitForEvent("download");
   await page.getByRole("link", { name: "HTML report" }).click();
   const html = await readFile((await (await event).path())!, "utf8");
+  expect(result.product).toBe("Axiom");
+  expect(html).toContain("<title>Axiom audit report</title>");
   expect(html).toContain(exact.title);
   expect(html).toContain("sensitive");
   page.once("dialog", (d) => d.accept());

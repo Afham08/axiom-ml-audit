@@ -11,6 +11,7 @@ export function Overview() {
         <div>
           <small>Workspace</small>
           <h1>Audit overview</h1>
+          <p>Reliable models begin with reliable foundations.</p>
         </div>
         <a className="primary" href="#new">
           <FilePlus2 size={16} />

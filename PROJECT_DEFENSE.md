@@ -1,6 +1,6 @@
-# Defending DataLeak
+# Defending Axiom
 
-**Start with the evaluation question.** A high score is only useful if training and evaluation represent the intended deployment. Using a label-derived feature, learning preprocessing from future rows or testing on repeated entities can change the question being answered. DataLeak gives the reviewer a count, effect size or source location to investigate.
+**Start with the evaluation question.** A high score is only useful if training and evaluation represent the intended deployment. Using a label-derived feature, learning preprocessing from future rows or testing on repeated entities can change the question being answered. Axiom gives the reviewer a count, effect size or source location to investigate.
 
 **Describe your contribution accurately.** The project was developed with an AI coding agent. The student defined the product direction, requested local execution and transparent evidence, and supplied an independently created workflow that exposed the function-scope failure. Describe algorithms, tests or measurements as personally performed only after reproducing them yourself. A defensible phrase is “I specified and evaluated an AI-assisted ML reliability auditor. Here is a failure I found and how its regression test works.”
 

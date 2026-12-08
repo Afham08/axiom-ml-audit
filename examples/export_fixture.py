@@ -1,7 +1,7 @@
 """Example: python examples/export_fixture.py target .local/target"""
 import argparse
 from pathlib import Path
-from dataleak.lab import SCENARIOS, fixture
+from axiom_ml_audit.lab import SCENARIOS, fixture
 
 parser = argparse.ArgumentParser()
 parser.add_argument("scenario", choices=SCENARIOS)

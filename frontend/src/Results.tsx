@@ -142,7 +142,7 @@ export function Results({ id }: { id: string }) {
     <>
       <header>
         <div>
-          <small>Audit report</small>
+          <small>AXIOM audit report</small>
           <h1>{data.name}</h1>
         </div>
         {data.status === "completed" && (

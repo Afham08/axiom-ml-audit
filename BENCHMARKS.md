@@ -1,6 +1,6 @@
 # Reproducing the evidence
 
-Run `dataleak benchmark --output benchmark-local.json`. The committed snapshot in `dataleak/benchmark.json` contains each label, observation, metric and the measured environment. Compare labels and scores across runs. Wall time varies with hardware, scheduler activity and library initialization.
+Run `axiom-audit benchmark --output benchmark-local.json`. The committed snapshot in `axiom_ml_audit/benchmark.json` contains each label, observation, metric and the measured environment. Compare labels and scores across runs. Wall time varies with hardware, scheduler activity and library initialization.
 
 ## V1 historical detector benchmark
 
@@ -52,7 +52,7 @@ Run `python -m validation.run --output .local/expanded.json` from the checkout. 
 | overlap.exact | 1 | 0 | 0 | 0 | 0 | 1.000 | 1.000 | 1.000 |
 | overlap.time | 1 | 0 | 1 | 0 | 1 | 1.000 | 1.000 | 1.000 |
 
-The upstream digits workflow and a split/fit/predict excerpt come from one BSD-licensed scikit-learn tutorial. Its fit uses training rows. Its full script encounters plotting control flow before that fit, while the excerpt can be inspected directly. They are two views of one source. The other cases are agent-authored and the labels are agent-assigned. The independently reported train_model failure is a regression test. These sets are too small to estimate real-world accuracy. See validation/upstream/README.md for attribution and dataleak/benchmark-expanded.json for individual rationales.
+The upstream digits workflow and a split/fit/predict excerpt come from one BSD-licensed scikit-learn tutorial. Its fit uses training rows. Its full script encounters plotting control flow before that fit, while the excerpt can be inspected directly. They are two views of one source. The other cases are agent-authored and the labels are agent-assigned. The independently reported train_model failure is a regression test. These sets are too small to estimate real-world accuracy. See validation/upstream/README.md for attribution and axiom_ml_audit/benchmark-expanded.json for individual rationales.
 
 ## Release challenge and timing
 

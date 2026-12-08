@@ -13,8 +13,8 @@ jobs:
           version: "0.13.10"
       - run: uv sync --locked --python 3.12 --extra dev
       - run: uv run --locked --extra dev pytest -q
-      - run: uv run --locked --extra dev ruff check dataleak tests
-      - run: uv run --locked --extra dev mypy dataleak
+      - run: uv run --locked --extra dev ruff check axiom_ml_audit tests
+      - run: uv run --locked --extra dev mypy axiom_ml_audit
   console:
     runs-on: ubuntu-latest
     steps:
@@ -33,5 +33,5 @@ jobs:
       - run: npm test
         working-directory: frontend
         env:
-          DATALEAK_PYTHON: .venv/bin/python
+          AXIOM_PYTHON: .venv/bin/python
 

@@ -1,8 +1,11 @@
+import json
+import sqlite3
+
 from fastapi.testclient import TestClient
 
-from dataleak.api import app
-from dataleak.html_report import render_html
-from dataleak.model import Report
+from axiom_ml_audit.api import app
+from axiom_ml_audit.html_report import render_html
+from axiom_ml_audit.model import Report
 from validation.run import evaluate
 
 
@@ -19,7 +22,7 @@ def test_html_text_and_legacy_coverage():
 
 
 def test_exports_agree(tmp_path, monkeypatch):
-    monkeypatch.setenv("DATALEAK_DB", str(tmp_path / "test.sqlite"))
+    monkeypatch.setenv("AXIOM_DB", str(tmp_path / "test.sqlite"))
     with TestClient(app) as client:
         uid = client.post(
             "/api/audits", files={"source": ("x.py", b"model.fit(X_test,y)")}
@@ -38,3 +41,28 @@ def test_expanded_result_ledger():
     )
     assert result["overall"]["fp"] == 1
     assert result["per_detector"]["target.association"]["tp"] == 1
+
+
+def test_legacy_database_and_report(tmp_path, monkeypatch):
+    original = tmp_path / "original.sqlite"
+    monkeypatch.delenv("AXIOM_DB", raising=False)
+    monkeypatch.setenv("DATALEAK_DB", str(original))
+    report = json.dumps({"product": "DataLeak", "findings": [], "summary": {}})
+    with sqlite3.connect(original) as db:
+        db.execute(
+            "CREATE TABLE audits(id TEXT PRIMARY KEY, created TEXT, name TEXT, status TEXT, summary TEXT, report TEXT)"
+        )
+        db.execute(
+            "INSERT INTO audits VALUES(?,?,?,?,?,?)",
+            ("saved", "2026-12-04", "previous", "completed", "{}", report),
+        )
+    with TestClient(app) as client:
+        assert client.get("/api/audits").json()[0]["id"] == "saved"
+        assert client.get("/api/audits/saved/report").text == report
+        assert (
+            "Axiom audit report"
+            in client.get("/api/audits/saved/report?format=html").text
+        )
+    monkeypatch.setenv("AXIOM_DB", str(tmp_path / "other.sqlite"))
+    with TestClient(app) as client:
+        assert client.get("/api/audits").json() == []

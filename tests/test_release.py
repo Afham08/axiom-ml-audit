@@ -4,10 +4,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from dataleak.engine import audit
-from dataleak.ingest import read_table
-from dataleak.model import Options
-from dataleak.profile import counts
+from axiom_ml_audit.engine import audit
+from axiom_ml_audit.ingest import read_table
+from axiom_ml_audit.model import Options
+from axiom_ml_audit.profile import counts
 from validation.release_score import CASES
 
 

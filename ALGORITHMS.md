@@ -2,7 +2,7 @@
 
 ## Profiling and normalization
 
-`dataleak/ingest.py::read_table` checks a CSV once with Python's strict CSV reader and reads it again with Pandas type inference. UTF-8 BOMs are accepted. The Pandas defaults interpret common missing-value tokens, including NA. Specify ID tokens carefully: CSV inference can remove leading zeros. Parquet preserves explicit column types. Mixed numerical/text columns generally enter categorical analysis. Nonfinite values become missing for feature analysis.
+`axiom_ml_audit/ingest.py::read_table` checks a CSV once with Python's strict CSV reader and reads it again with Pandas type inference. UTF-8 BOMs are accepted. The Pandas defaults interpret common missing-value tokens, including NA. Specify ID tokens carefully: CSV inference can remove leading zeros. Parquet preserves explicit column types. Mixed numerical/text columns generally enter categorical analysis. Nonfinite values become missing for feature analysis.
 
 `profile.profile` calculates nonmissing uniqueness, top-category frequency and exact duplicate rows beyond the first. A constant has at most one nonmissing value. Near-constant means at least 98% of observed values occupy one category. High cardinality means at least 20 distinct values and distinct/rows > 0.8. ID suspicion requires full uniqueness plus nonnumeric type or an id name token. IQR outliers lie outside [Q1 − 1.5 IQR, Q3 + 1.5 IQR]. On [1,2,2,3,20], Q1=2, Q3=3 and 20 exceeds 4.5. Outliers can be legitimate.
 
@@ -44,7 +44,7 @@ Benjamini–Hochberg sorts the m valid p-values. Walking backward through ranks 
 
 ## Source patterns
 
-`dataleak/static.py::scan` decodes a script or code cells, tokenizes logical statements, parses ASTs and checks cumulative node count and depth. It passes each module body to `dataleak/source_flow.py::Flow.block` in source order. Notebook cells share the module environment. Syntax-invalid notebook cells record errors.
+`axiom_ml_audit/static.py::scan` decodes a script or code cells, tokenizes logical statements, parses ASTs and checks cumulative node count and depth. It passes each module body to `axiom_ml_audit/source_flow.py::Flow.block` in source order. Notebook cells share the module environment. Syntax-invalid notebook cells record errors.
 
 A name maps to an immutable Value describing a recognized symbol, train/test role, transformation Origin, transformer identity or direct Wrapper. `Flow.value` processes a call's receiver and arguments before applying its rule. Tuple unpacking from train_test_split assigns alternating training and test roles. Simple assignment replaces the previous binding; copying a variable preserves its value and originating site. Fitted objects have identities so transformer aliases can share fit information. When a split consumes transformed input, evidence points back to the transformation. Cross-validation on raw data with an unfitted pipeline has no precomputed input origin.
 

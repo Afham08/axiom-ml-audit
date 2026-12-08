@@ -50,3 +50,19 @@ Before publication, independently review labels on additional real workflows, in
 ## Initial release candidate
 
 V2 baseline reproduced at 63b4cab. Release cases were frozen at 65550fb before scoring. Two previously missed source cases and additional input, privacy and numerical defects received regression coverage. The final Windows gate passed 96 Python tests and 9 browser tests. See [the release audit](RELEASE_AUDIT.md) for measurements, scope and open verification items.
+
+## Axiom migration · 2026-12-08
+
+The former DataLeak product now uses Axiom branding, the axiom_ml_audit package and the axiom-audit CLI. The workspace directory stayed in place. The earlier release audit records the previous name and measurements.
+
+| Local regression gate | Before | After |
+|---|---:|---:|
+| Python tests | 96 | 97 |
+| Edge browser tests | 9 | 9 |
+| Original benchmark TP / TN / FP / FN | 12 / 70 / 0 / 0 | 12 / 70 / 0 / 0 |
+| Expanded benchmark TP / TN / FP / FN, unsupported | 10 / 9 / 1 / 0, 4 | 10 / 9 / 1 / 0, 4 |
+| Frozen source regression TP / TN / FP / FN, abstained | 8 / 5 / 0 / 0, 1 | 8 / 5 / 0 / 0, 1 |
+
+The case ledgers matched after excluding runtime. The extra Python test covers legacy database selection, precedence of the new setting and exact retrieval of stored JSON. A read-only comparison across all columns of the seven original SQLite rows matched before and after startup. Edge opened all seven reports and their JSON endpoints, then checked the five dashboard routes without observed console or HTTP errors. Mobile and desktop automation exercised upload, finding evidence, exports and deletion using a separate test database.
+
+Ruff, mypy, TypeScript, Vite and the wheel build passed. An isolated wheel install exposed the new CLI and all three packaged benchmark snapshots. The standalone CLI identified the independent example at line 7. The Windows development environment now has a single active project distribution. Docker execution was unavailable and hosted Actions were not run.

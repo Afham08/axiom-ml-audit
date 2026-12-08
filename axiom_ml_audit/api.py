@@ -32,9 +32,13 @@ async def lifespan(app):
     yield
 
 
-app = FastAPI(title="DataLeak", version="0.1.0", lifespan=lifespan)
+app = FastAPI(
+    title="Axiom — Machine Learning Reliability Auditor",
+    version="0.1.0",
+    lifespan=lifespan,
+)
 slot = BoundedSemaphore(1)
-log = logging.getLogger("dataleak")
+log = logging.getLogger("axiom_ml_audit")
 DETECTORS = {
     "target.association": "Target copies, correlations, deterministic mappings and held-out prediction",
     "profile.identifier": "High-uniqueness identifier candidates",
@@ -114,7 +118,11 @@ app.add_middleware(
 
 
 def connect():
-    path = Path(os.environ.get("DATALEAK_DB", ".local/history.sqlite"))
+    path = Path(
+        os.environ.get("AXIOM_DB")
+        or os.environ.get("DATALEAK_DB")
+        or ".local/history.sqlite"
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(path, timeout=10)
     db.row_factory = sqlite3.Row

@@ -4,10 +4,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from dataleak.engine import audit
-from dataleak.ingest import MAX_BYTES, read_table
-from dataleak.lab import fixture
-from dataleak.model import Options
+from axiom_ml_audit.engine import audit
+from axiom_ml_audit.ingest import MAX_BYTES, read_table
+from axiom_ml_audit.lab import fixture
+from axiom_ml_audit.model import Options
 
 
 @pytest.mark.parametrize(

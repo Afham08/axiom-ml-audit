@@ -43,6 +43,7 @@ class Finding(BaseModel):
 
 
 class Report(BaseModel):
+    product: str = "Axiom"
     findings: list[Finding] = Field(default_factory=list)
     coverage: dict[str, Any] = Field(default_factory=dict)
     profiles: dict[str, Any] = Field(default_factory=dict)

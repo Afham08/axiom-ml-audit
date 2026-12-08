@@ -1,6 +1,6 @@
 import pytest
 
-from dataleak.engine import audit
+from axiom_ml_audit.engine import audit
 from validation.run import SOURCE
 
 

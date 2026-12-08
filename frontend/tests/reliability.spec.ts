@@ -7,6 +7,13 @@ for (const width of [390, 1280]) {
     async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/#new");
+      await expect(page).toHaveTitle("Axiom — Machine Learning Reliability Auditor");
+      const logo = page.getByRole("img", { name: "AXIOM" });
+      await expect(logo).toBeVisible();
+      await expect.poll(() => logo.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+      const icon = await page.locator('link[rel="icon"]').getAttribute("href");
+      expect(icon).toBe("/brand/favicon.svg");
+      expect((await page.request.get(icon!)).headers()["content-type"]).toContain("image/svg+xml");
       await page
         .getByLabel("Python or notebook")
         .setInputFiles(resolve("../examples/independent_preprocessing.py"));

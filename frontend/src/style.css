@@ -43,8 +43,9 @@ aside > small {
   font-weight: 650;
   letter-spacing: -1.2px;
 }
-.brand svg {
-  color: #89dfbd;
+.brand img {
+  display: block;
+  filter: brightness(0) invert(1);
 }
 nav {
   display: grid;

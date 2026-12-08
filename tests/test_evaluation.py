@@ -1,8 +1,8 @@
 import pandas as pd
 import pytest
 
-from dataleak.engine import audit
-from dataleak.model import Options
+from axiom_ml_audit.engine import audit
+from axiom_ml_audit.model import Options
 
 
 @pytest.mark.parametrize(

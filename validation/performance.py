@@ -15,13 +15,13 @@ def run(rows):
     import numpy as np
     import pandas as pd
 
-    from dataleak.engine import audit
-    from dataleak.ingest import read_table
-    from dataleak.model import Options, Report
-    from dataleak.overlap import overlap
-    from dataleak.profile import profile
-    from dataleak.shift import compare
-    from dataleak.target import associations
+    from axiom_ml_audit.engine import audit
+    from axiom_ml_audit.ingest import read_table
+    from axiom_ml_audit.model import Options, Report
+    from axiom_ml_audit.overlap import overlap
+    from axiom_ml_audit.profile import profile
+    from axiom_ml_audit.shift import compare
+    from axiom_ml_audit.target import associations
 
     rng = np.random.default_rng(903)
     raw = (

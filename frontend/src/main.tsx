@@ -9,7 +9,6 @@ import {
   BookOpen,
   Database,
   ChevronRight,
-  Layers,
 } from "lucide-react";
 import { Overview } from "./Overview";
 import { NewAudit } from "./NewAudit";
@@ -38,8 +37,7 @@ function App() {
     <div className="shell">
       <aside>
         <a className="brand" href="#overview">
-          <Layers />
-          DataLeak
+          <img src="/brand/axiom-logo.svg" alt="AXIOM" width="136" height="32" />
         </a>
         <small>Reliability console</small>
         <nav>

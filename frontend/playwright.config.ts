@@ -9,10 +9,10 @@ export default defineConfig({
   webServer: [
     {
       command:
-        (process.env.DATALEAK_PYTHON || "python") +
-        " -m uvicorn dataleak.api:app --port 8000",
+        (process.env.AXIOM_PYTHON || "python") +
+        " -m uvicorn axiom_ml_audit.api:app --port 8000",
       cwd: "..",
-      env: { DATALEAK_DB: ".local/ui-test.sqlite" },
+      env: { AXIOM_DB: ".local/ui-test.sqlite" },
       url: "http://127.0.0.1:8000/api/health",
     },
     { command: "npm run dev", url: "http://127.0.0.1:5173" },

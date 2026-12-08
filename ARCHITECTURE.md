@@ -39,7 +39,7 @@ SQLite has one table, `audits(id PRIMARY KEY, created, name, status, summary, re
 
 ## API surface
 
-GET health, detectors and benchmarks return operational status, a detector catalog and the saved fixture result. POST audits takes multipart train/test/source fields and an options JSON string. GET audits lists history. GET audit detail, findings and report retrieve different views. GET demo/scenarios lists fixture names and POST demo/run accepts a scenario query parameter. GET demo/experiments recomputes two trusted model comparisons. Route definitions and exact response behavior are in `dataleak/api.py`.
+GET health, detectors and benchmarks return operational status, a detector catalog and the saved fixture result. POST audits takes multipart train/test/source fields and an options JSON string. GET audits lists history. GET audit detail, findings and report retrieve different views. GET demo/scenarios lists fixture names and POST demo/run accepts a scenario query parameter. GET demo/experiments recomputes two trusted model comparisons. Route definitions and exact response behavior are in `axiom_ml_audit/api.py`.
 
 The API processes an audit within the POST request. Other clients can inspect running or failed history while it works. There is no distributed task queue. Scale, background cancellation and authentication would require a different deployment design.
 

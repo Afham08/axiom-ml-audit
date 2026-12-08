@@ -18,7 +18,7 @@ def read(path, limit):
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="dataleak")
+    parser = argparse.ArgumentParser(prog="axiom-audit")
     sub = parser.add_subparsers(dest="command", required=True)
     a = sub.add_parser("audit")
     for key in (

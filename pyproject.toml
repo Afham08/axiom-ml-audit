@@ -3,7 +3,7 @@ requires = ["setuptools>=70"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "dataleak-auditor"
+name = "axiom-ml-audit"
 version = "0.1.0"
 description = "Local dataset and Python evaluation reliability auditor"
 requires-python = ">=3.12"
@@ -13,10 +13,10 @@ dependencies = ["pandas>=2.2,<4","numpy>=2,<3","scipy>=1.14,<2","scikit-learn>=1
 dev = ["pytest>=8,<10","httpx>=0.28,<0.29","ruff>=0.12,<1","mypy>=1.15,<3"]
 
 [project.scripts]
-dataleak = "dataleak.cli:main"
+axiom-audit = "axiom_ml_audit.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["dataleak*"]
+include = ["axiom_ml_audit*"]
 
 [tool.mypy]
 ignore_missing_imports = true
@@ -28,7 +28,7 @@ pythonpath = ["."]
 
 
 [tool.setuptools.package-data]
-dataleak = ["benchmark*.json"]
+axiom_ml_audit = ["benchmark*.json"]
 
 [tool.ruff]
 target-version = "py312"

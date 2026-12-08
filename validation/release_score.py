@@ -7,7 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 from time import perf_counter
 
-from dataleak.engine import audit
+from axiom_ml_audit.engine import audit
 
 CASES = Path(__file__).with_name("release") / "cases.json"
 

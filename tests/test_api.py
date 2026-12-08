@@ -3,12 +3,12 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from dataleak.api import app
+from axiom_ml_audit.api import app
 
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    monkeypatch.setenv("DATALEAK_DB", str(tmp_path / "history.sqlite"))
+    monkeypatch.setenv("AXIOM_DB", str(tmp_path / "history.sqlite"))
     return TestClient(app)
 
 

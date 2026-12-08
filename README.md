@@ -1,8 +1,12 @@
-# DataLeak
+# Axiom — Machine Learning Reliability Auditor
 
-DataLeak audits the evidence behind a machine learning evaluation. Give it a training table, an optional test table, Python source, a notebook, or a combination. It runs locally and produces a structured report that can be inspected in a browser or consumed from the terminal.
+**Reliable models begin with reliable foundations.**
 
-A model can score well because it learned a generalizable relationship, saw the same records during training, or received information available only after prediction time. DataLeak measures overlap, examines feature relationships and traces recognizable source patterns. A person with knowledge of the collection process must interpret the evidence.
+Axiom was previously developed as DataLeak. The repository and Python distribution use `axiom-ml-audit`, imports use `axiom_ml_audit`, and the command is `axiom-audit`. Run from the same workspace root to retain the default history. For a custom database, `AXIOM_DB` takes precedence over the legacy `DATALEAK_DB`. Existing reports and identifiers remain readable.
+
+Axiom audits the evidence behind a machine learning evaluation. Give it a training table, an optional test table, Python source, a notebook, or a combination. It runs locally and produces a structured report that can be inspected in a browser or consumed from the terminal.
+
+A model can score well because it learned a generalizable relationship, saw the same records during training, or received information available only after prediction time. Axiom measures overlap, examines feature relationships and traces recognizable source patterns. A person with knowledge of the collection process must interpret the evidence.
 
 ![A distribution-shift finding expanded in the running local dashboard, using synthetic data](docs/images/shift-report.png)
 
@@ -31,7 +35,7 @@ Use PowerShell in the repository root. The locked setup requires uv and Node.js 
 ```powershell
 uv sync --locked --python 3.12 --extra dev
 npm.cmd --prefix frontend ci
-.\.venv\Scripts\python -m uvicorn dataleak.api:app --host 127.0.0.1 --port 8000 --limit-concurrency 16
+.\.venv\Scripts\python -m uvicorn axiom_ml_audit.api:app --host 127.0.0.1 --port 8000 --limit-concurrency 16
 ```
 
 In a second terminal in the repository root:
@@ -45,12 +49,12 @@ Open [the dashboard](http://127.0.0.1:5173). Start with **Demo laboratory → Ta
 ## Terminal workflows
 
 ```powershell
-.\.venv\Scripts\dataleak --help
-.\.venv\Scripts\dataleak demo target
-.\.venv\Scripts\dataleak audit-code examples/preprocessing_before_split.py --json
+.\.venv\Scripts\axiom-audit --help
+.\.venv\Scripts\axiom-audit demo target
+.\.venv\Scripts\axiom-audit audit-code examples/preprocessing_before_split.py --json
 .\.venv\Scripts\python examples/export_fixture.py duplicates .local/duplicates
-.\.venv\Scripts\dataleak audit --train .local/duplicates/train.csv --test .local/duplicates/test.csv --target label
-.\.venv\Scripts\dataleak benchmark --output .local/benchmark.json
+.\.venv\Scripts\axiom-audit audit --train .local/duplicates/train.csv --test .local/duplicates/test.csv --target label
+.\.venv\Scripts\axiom-audit benchmark --output .local/benchmark.json
 ```
 
 Use `--task regression` for numerical outcomes, `--group`, `--identifier` and `--time` to declare evaluation roles, and repeat `--exclude` to remove columns before profiling. For a reported test accuracy, add `--metric accuracy --reported 0.97 --prediction predicted_label`. Supply the prediction column in the test table. Threshold controls include `--association`, `--alpha` and `--shift-effect`. A completed audit exits 0 even when it finds issues. Invalid input or arguments exit 2. The CLI operates independently of SQLite and the web service.
@@ -74,10 +78,10 @@ Without uv, Python 3.12 users can create a venv and install `python -m pip insta
 
 ```powershell
 .\.venv\Scripts\python -m pytest -q
-.\.venv\Scripts\ruff check dataleak tests
-.\.venv\Scripts\mypy dataleak
+.\.venv\Scripts\ruff check axiom_ml_audit tests
+.\.venv\Scripts\mypy axiom_ml_audit
 npm.cmd --prefix frontend run build
-$env:DATALEAK_PYTHON = ".venv\Scripts\python.exe"
+$env:AXIOM_PYTHON = ".venv\Scripts\python.exe"
 $env:BROWSER_CHANNEL = "msedge"
 npm.cmd --prefix frontend test
 ```
@@ -91,7 +95,7 @@ The original 82 labeled pairs now produce 12 true positives and 70 true negative
 Upload `examples/independent_preprocessing.py` under **New audit → Python or notebook**, or run these commands after the locked setup:
 
 ```powershell
-.\.venv\Scripts\dataleak audit-code examples/independent_preprocessing.py --json
+.\.venv\Scripts\axiom-audit audit-code examples/independent_preprocessing.py --json
 .\.venv\Scripts\python -m validation.run --output expanded-local.json
 ```
 
@@ -101,12 +105,12 @@ Use `--available-at-prediction COLUMN` to record known feature availability, and
 
 ## Docker
 
-From the root, run `docker compose up --build`. Open the same dashboard URL. API and Vite ports are published on loopback. A named volume retains history across restarts. Stop both services with `docker compose down`. Docker configuration was supplied but could not be executed on the development machine.
+From the root, run `docker compose up --build`. Open the same dashboard URL. API and Vite ports are published on loopback. A named volume retains history across restarts. When moving an existing Compose deployment to a differently named checkout, pass its original Compose project name with `docker compose -p ORIGINAL_PROJECT up --build` to reuse its history volume. Stop both services with `docker compose down`. Docker configuration was supplied but could not be executed on the development machine.
 
 ## Structure and study materials
 
 ```text
-dataleak/             engine, statistical checks, AST scanner, API, CLI, experiment snapshot
+axiom_ml_audit/             engine, statistical checks, AST scanner, API, CLI, experiment snapshot
 examples/             runnable workflows and fixture export
 tests/                engine, parser, API, CLI and laboratory tests
 frontend/src/         typed React pages and shared components
@@ -124,10 +128,10 @@ Original project code is available under the [MIT license](LICENSE). NumPy, Pand
 
 ## Release evidence and related tools
 
-The 0.1.0 release check passed 96 Python tests and 9 Edge browser tests on Windows. On the frozen source challenge, the first run found six of eight expected alerts and raised zero false alarms on five negative cases. One case was ambiguous. After two fixes all eight alerts were detected on the same inputs. The labels still need independent human review. [Engineering audit](RELEASE_AUDIT.md)
+The Axiom migration passed 97 Python tests and 9 Edge browser tests on Windows. The earlier 0.1.0 release check passed 96 Python tests and 9 Edge tests. On the frozen source challenge, the first run found six of eight expected alerts and raised zero false alarms on five negative cases. One case was ambiguous. After two fixes all eight alerts were detected on the same inputs. The labels still need independent human review. [Engineering audit](RELEASE_AUDIT.md)
 
 On a seeded 80/20 split with 100,000 total rows, CSV loading took 0.101 seconds and the in-memory audit took 0.402 seconds. Peak process working set was 188.2 MiB. The 1,000- and 10,000-row audits took 0.071 and 0.213 seconds. These are single Windows runs on narrow generated tables. [Timings and environment](validation/release/performance.json)
 
-Deepchecks provides configurable validation suites for tabular datasets and models. DataLeak combines table checks with a bounded static scan of uploaded Python and notebooks, and can produce a report from source alone. The scikit-learn pitfalls guide explains the preprocessing mistakes behind several of the validation cases. No head-to-head accuracy study was conducted. [Deepchecks tabular quickstart](https://docs.deepchecks.com/stable/tabular/auto_tutorials/quickstarts/plot_quickstart_in_5_minutes.html) · [scikit-learn common pitfalls](https://scikit-learn.org/stable/common_pitfalls.html)
+Deepchecks provides configurable validation suites for tabular datasets and models. Axiom combines table checks with a bounded static scan of uploaded Python and notebooks, and can produce a report from source alone. The scikit-learn pitfalls guide explains the preprocessing mistakes behind several of the validation cases. No head-to-head accuracy study was conducted. [Deepchecks tabular quickstart](https://docs.deepchecks.com/stable/tabular/auto_tutorials/quickstarts/plot_quickstart_in_5_minutes.html) · [scikit-learn common pitfalls](https://scikit-learn.org/stable/common_pitfalls.html)
 
 For a first contribution, reproduce a finding, document when its inputs are available, and add a clean counterexample. [Contribution guide](CONTRIBUTING.md) · [Study roadmap](STUDY_ROADMAP.md) · [Project defense](PROJECT_DEFENSE.md) · [Portfolio material](PORTFOLIO.md) · [Changelog](CHANGELOG.md)

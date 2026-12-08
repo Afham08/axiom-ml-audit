@@ -9,8 +9,8 @@ from time import perf_counter
 import numpy as np
 import pandas as pd
 
-from dataleak.engine import audit
-from dataleak.model import Options
+from axiom_ml_audit.engine import audit
+from axiom_ml_audit.model import Options
 
 ROOT = Path(__file__).parent
 # (case, rule, expected alert, rationale, source)

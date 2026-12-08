@@ -4,7 +4,7 @@ Follow the rows in order. Each prerequisite names a concept or earlier module. R
 
 | Module and prerequisite | Read in order and focus | Exercise and expected outcome | Self-check / interview question |
 |---|---|---|---|
-| 1 · Python fundamentals · basic expressions | dataleak/model.py: Options → Finding → Report.record. Types, defaults and mutable collections. | Construct two reports and append to one. Explain why their findings stay separate. | What does default_factory create? Why separate a detector ID from a finding UUID? |
+| 1 · Python fundamentals · basic expressions | axiom_ml_audit/model.py: Options → Finding → Report.record. Types, defaults and mutable collections. | Construct two reports and append to one. Explain why their findings stay separate. | What does default_factory create? Why separate a detector ID from a finding UUID? |
 | 2 · Pandas and NumPy · 1 | ingest.py: read_table → profile.py: numeric, profile. Shapes, dtypes, missingness and masks. | Profile a column containing two repeated values and one null. Predict its missing and unique counts. | Which denominator excludes nulls? How can CSV inference change identifiers? |
 | 3 · ML fundamentals · 2 | lab.py: fixture → experiments. Features, outcomes, fit and prediction. | Compare prediction-time inputs and the copied outcome on the same holdout. Interpret the accuracy difference. | What did the model learn? Why use the same records for both models? |
 | 4 · Splits and CV · 3 | examples/clean.py → source_flow.py: Flow.value. Training-only transformations and fold-local fitting. | Move scaling outside a pipeline and trace which rows it sees. | Which statistic crosses the boundary? When would both versions get equal scores? |
@@ -24,4 +24,4 @@ Follow the rows in order. Each prerequisite names a concept or earlier module. R
 | 18 · Packaging and CI · 15,17 | pyproject.toml: project.scripts → cli.py: main → .github/workflows/check.yml. Locks, entry points and isolated imports. | Run the built wheel outside the checkout. Then run pytest through its console entry point in the checkout. | How can a checkout mask missing package data? Why did the old test launcher fail in CI-style collection? |
 | 19 · Whole application · 1–18 | api.py: create → engine.py: audit → model.py: Report → Results.tsx: Results. Revisit ARCHITECTURE.md. | Demonstrate the line-7 example, the clean case and one abstention without notes. | Which claims are measured? What would be needed for independent field validation? |
 
-Python module names in the table are relative to dataleak/ unless a directory is shown. Finish by explaining one failure from the frozen release ledger before discussing any aggregate score.
+Python module names in the table are relative to axiom_ml_audit/ unless a directory is shown. Finish by explaining one failure from the frozen release ledger before discussing any aggregate score.

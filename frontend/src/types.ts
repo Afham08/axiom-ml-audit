@@ -32,6 +32,7 @@ export type Profile = {
   classes: Record<string, number>;
 };
 export type Report = {
+  product?: string;
   coverage?: {
     source?: {
       state: string;
