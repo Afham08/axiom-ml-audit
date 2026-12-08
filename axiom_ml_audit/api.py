@@ -238,7 +238,21 @@ def create(
         )
         return audit(tables[0], tables[1], opt, src)
 
-    return execute("Local audit", analyze)
+    filenames = [
+        Path((upload.filename or "").replace("\\", "/")).name[:160] or "Unnamed file"
+        for upload in (train, test, source)
+        if upload
+    ]
+    if train and source:
+        kind = "Workflow"
+    elif train and test:
+        kind = "Comparison"
+    elif source:
+        kind = "Source"
+    else:
+        kind = "Dataset"
+    name = f"{kind} · " + " + ".join(filenames) if filenames else "Local audit"
+    return execute(name, analyze)
 
 
 @app.get("/api/audits")

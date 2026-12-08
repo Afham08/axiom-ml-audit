@@ -102,3 +102,22 @@ def test_inspection_rejects_invalid_dataset(client, name, content):
         ).status_code
         == 422
     )
+
+
+@pytest.mark.parametrize(
+    "parts,expected",
+    [
+        ({"train": ("folder/train.csv", b"x\n1\n")}, "Dataset · train.csv"),
+        ({"source": ("folder/review.py", b"x = 1")}, "Source · review.py"),
+        (
+            {"train": ("a.csv", b"x\n1\n"), "test": ("b.csv", b"x\n3\n")},
+            "Comparison · a.csv + b.csv",
+        ),
+    ],
+)
+def test_upload_name_in_history_and_detail(client, parts, expected):
+    response = client.post("/api/audits", files=parts)
+    assert response.status_code == 201
+    uid = response.json()["id"]
+    assert client.get(f"/api/audits/{uid}").json()["name"] == expected
+    assert client.get("/api/audits").json()[0]["name"] == expected

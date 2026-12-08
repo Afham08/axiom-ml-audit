@@ -123,7 +123,7 @@ export function UploadArea({
           className="secondary"
           onClick={() => input.current?.click()}
         >
-          Browse files
+          {value.file ? "Replace file" : "Browse files"}
         </button>
         <div className="formats">
           {extensions.map((ext) => (

@@ -12,14 +12,14 @@ test("choose a mode, inspect columns privately and analyze without a target", as
   await page.goto("/");
   await expect(page.locator(".mode-card")).toHaveCount(4);
   await expect(
-    page.getByRole("link", { name: "Try an example", exact: true }),
+    page.getByRole("link", { name: "Try a sample audit", exact: true }),
   ).toBeVisible();
   if (process.env.CAPTURE_GUIDED)
     await page.screenshot({
       path: resolve("../docs/images/guided-home.png"),
       fullPage: true,
     });
-  await page.getByRole("link", { name: /Analyze a dataset/ }).click();
+  await page.getByRole("link", { name: /Dataset analysis/ }).click();
   const zone = page.getByRole("region", { name: "Dataset", exact: true });
   await expect(zone.locator("input")).toHaveAttribute(
     "accept",
@@ -37,7 +37,7 @@ test("choose a mode, inspect columns privately and analyze without a target", as
       path: resolve("../docs/images/guided-upload.png"),
       fullPage: true,
     });
-  await page.getByRole("button", { name: "Run analysis" }).click();
+  await page.getByRole("button", { name: "Run audit" }).click();
   await expect(
     page.getByRole("heading", { name: "What Axiom found" }),
   ).toBeVisible();
@@ -50,7 +50,7 @@ test("comparison accepts drops and clears a rejected replacement", async ({
   const train = page.getByRole("region", { name: "Training dataset" }),
     testing = page.getByRole("region", { name: "Testing dataset" });
   await train.locator("input").setInputFiles(table);
-  const run = page.getByRole("button", { name: "Run analysis" });
+  const run = page.getByRole("button", { name: "Run audit" });
   await expect(run).toBeDisabled();
   await testing.evaluate((el) => {
     const transfer = new DataTransfer();
@@ -102,12 +102,12 @@ test("workflow requires training data and code, with a separate optional testing
     .locator("input")
     .setInputFiles(resolve("../examples/independent_preprocessing.py"));
   await expect(
-    page.getByRole("button", { name: "Run analysis" }),
+    page.getByRole("button", { name: "Run audit" }),
   ).toBeDisabled();
   await page
     .getByRole("region", { name: "Training dataset" })
     .locator("input")
     .setInputFiles(table);
-  await page.getByRole("button", { name: "Run analysis" }).click();
+  await page.getByRole("button", { name: "Run audit" }).click();
   await expect(page.getByText(/Code inspection covered/)).toBeVisible();
 });

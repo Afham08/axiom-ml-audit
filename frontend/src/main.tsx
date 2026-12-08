@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Activity,
+  PanelLeftOpen,
+  X,
   History as HistoryIcon,
   Table2,
   LayoutDashboard,
@@ -22,55 +23,99 @@ import { Lab, Bench } from "./Laboratory";
 import { Docs } from "./Docs";
 import "./style.css";
 const nav = [
-  ["overview", "Home", LayoutDashboard],
-  ["new", "Analyze files", FilePlus2],
+  ["overview", "Overview", LayoutDashboard],
+  ["new", "New audit", FilePlus2],
   ["explorer", "Data explorer", Table2],
-  ["history", "Analysis history", HistoryIcon],
-  ["lab", "Try examples", FlaskConical],
-  ["benchmark", "Benchmarks", ChartNoAxesCombined],
+  ["history", "Audit history", HistoryIcon],
+  ["lab", "Sample audits", FlaskConical],
+  ["benchmark", "Benchmarks & validation", ChartNoAxesCombined],
   ["docs", "Help & guides", BookOpen],
 ] as const;
 const route = () => location.hash.slice(1) || "overview";
 function App() {
   const [path, P] = useState(route());
+  const [menu, setMenu] = useState(false);
   useEffect(() => {
-    const f = () => P(route());
+    const f = () => {
+      P(route());
+      setMenu(false);
+    };
     window.addEventListener("hashchange", f);
     return () => window.removeEventListener("hashchange", f);
   }, []);
   const [area, item, view] = path.split("/");
+  const label = nav.find((n) => n[0] === area)?.[1] || "Audit report";
+  useEffect(() => {
+    document.title = label + " · AXIOM";
+  }, [label]);
+  function closeMenu() {
+    setMenu(false);
+    document.getElementById("menu-toggle")?.focus();
+  }
   return (
-    <div className="shell">
-      <aside>
-        <a className="brand" href="#overview">
+    <div
+      className="shell"
+      onKeyDown={(e) => {
+        if (menu && e.key === "Escape") closeMenu();
+      }}
+    >
+      <a
+        href="#main-content"
+        className="skip"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById("main-content")?.focus();
+        }}
+      >
+        Skip to content
+      </a>
+      <aside className={menu ? "menu-open" : ""}>
+        <a className="brand" href="#overview" onClick={() => setMenu(false)}>
           <img
             src="/brand/axiom-logo.svg"
             alt="AXIOM"
-            width="136"
-            height="32"
+            width="128"
+            height="30"
           />
         </a>
-        <small>Reliability console</small>
-        <nav>
-          {nav.map(([k, label, Icon]) => (
-            <a
-              key={k}
-              aria-current={area === k ? "page" : undefined}
-              href={"#" + k}
-            >
-              <Icon size={17} />
-              {label}
-            </a>
+        <button
+          id="menu-toggle"
+          className="menu-toggle"
+          aria-controls="workspace-nav"
+          aria-expanded={menu}
+          onClick={() => setMenu(!menu)}
+        >
+          {menu ? <X size={18} /> : <PanelLeftOpen size={18} />} Menu
+        </button>
+        <nav id="workspace-nav" aria-label="Main navigation">
+          {["Workspace", "Resources"].map((group, i) => (
+            <div className="nav-group" key={group}>
+              <small>{group}</small>
+              {(i ? nav.slice(4) : nav.slice(0, 4)).map(
+                ([key, title, Icon]) => (
+                  <a
+                    key={key}
+                    href={"#" + key}
+                    onClick={() => setMenu(false)}
+                    aria-current={area === key ? "page" : undefined}
+                  >
+                    <Icon size={17} />
+                    {title}
+                  </a>
+                ),
+              )}
+            </div>
           ))}
         </nav>
         <div className="local">
-          <Database size={15} /> Local workspace
+          <Database size={15} />
+          Local workspace
         </div>
       </aside>
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <div className="crumb">
-          <Activity size={15} /> Reliability console <ChevronRight size={13} />
-          {nav.find((n) => n[0] === area)?.[1] || "Audit report"}
+          Workspace <ChevronRight size={13} />
+          <b>{label}</b>
         </div>
         <article key={path}>
           {path.startsWith("audit/") ? (
@@ -82,7 +127,7 @@ function App() {
               <NewAudit mode={item as Mode} />
             ) : (
               <>
-                <h1>Analyze files</h1>
+                <h1>New audit</h1>
                 <p>Choose what you want to check.</p>
                 <ModeCards />
               </>

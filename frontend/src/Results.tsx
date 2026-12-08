@@ -1,13 +1,5 @@
 import { useState } from "react";
 import { Download } from "lucide-react";
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-} from "recharts";
 import { Evidence, Measurements, ShiftEvidence } from "./Evidence";
 import { useLoad, Wait, Stats } from "./shared";
 import { api, type Detail, type Profile, type Report } from "./types";
@@ -36,19 +28,35 @@ function Explorer({ r }: { r: Report }) {
       {Object.keys(p.classes).length > 0 && (
         <section>
           <h2>Class counts</h2>
-          <ResponsiveContainer width="100%" height={160}>
-            <BarChart
-              data={Object.entries(p.classes).map(([name, count]) => ({
-                name,
-                count,
-              }))}
-            >
-              <XAxis dataKey="name" />
-              <YAxis />
-              <Tooltip />
-              <Bar dataKey="count" fill="#258477" />
-            </BarChart>
-          </ResponsiveContainer>
+          <p>
+            Share of all {p.rows.toLocaleString()} partition rows. Up to 12
+            recorded classes are shown.
+          </p>
+          <table className="classes">
+            <thead>
+              <tr>
+                <th>Class</th>
+                <th>Rows</th>
+                <th>Share</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(p.classes).map(([name, count]) => (
+                <tr key={name}>
+                  <th scope="row">{name}</th>
+                  <td>{count}</td>
+                  <td>
+                    <progress
+                      aria-label={name + " share of rows"}
+                      value={count}
+                      max={p.rows}
+                    />{" "}
+                    {((100 * count) / p.rows).toFixed(1)}%
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </section>
       )}
       <section>
@@ -69,6 +77,9 @@ function Explorer({ r }: { r: Report }) {
       </section>
       <section className="scroll">
         <h2>Pearson correlation</h2>
+        <p className="scale-key">
+          <i /> −1 negative · 0 neutral · +1 positive. A dash means unavailable.
+        </p>
         <table>
           <thead>
             <tr>
@@ -87,10 +98,16 @@ function Explorer({ r }: { r: Report }) {
                     key={k}
                     style={{
                       background:
-                        "rgba(47,145,126," + Math.abs(row[k] || 0) * 0.45 + ")",
+                        row[k] == null
+                          ? "#f1f2f3"
+                          : "rgba(" +
+                            (row[k] < 0 ? "190,113,55" : "34,135,137") +
+                            "," +
+                            Math.abs(row[k]) * 0.58 +
+                            ")",
                     }}
                   >
-                    {row[k]?.toFixed(2) ?? "—"}
+                    {row[k] ?? "—"}
                   </td>
                 ))}
               </tr>
@@ -180,6 +197,7 @@ export function Results({
   const { data, error } = useLoad<Detail>("audits/" + id);
   const [tab, T] = useState(explorer ? "Dataset explorer" : "Findings"),
     [filter, F] = useState("issues"),
+    [category, setCategory] = useState("all"),
     [err, E] = useState("");
   if (!data) return <Wait error={error} />;
   async function remove() {
@@ -225,6 +243,18 @@ export function Results({
           />
           <section aria-label="Coverage">
             <h2>Audit coverage</h2>
+            {data.report.findings
+              .filter(
+                (f) =>
+                  typeof f.evidence.predictive_check === "string" &&
+                  f.evidence.predictive_check.startsWith("skipped"),
+              )
+              .map((f) => (
+                <p key={f.id} className="subcheck">
+                  <strong>Skipped sub-check · {f.columns.join(", ")}</strong> ·{" "}
+                  {String(f.evidence.predictive_check)}
+                </p>
+              ))}
             {data.report.coverage ? (
               <>
                 <p>
@@ -285,23 +315,45 @@ export function Results({
             <Explorer r={data.report} />
           ) : (
             <>
-              <label>
-                Show checks
-                <select value={filter} onChange={(e) => F(e.target.value)}>
-                  {[
-                    "issues",
-                    "all",
-                    "passed",
-                    "skipped",
-                    "unsupported",
-                    "error",
-                    "detected",
-                    "suspected",
-                  ].map((k) => (
-                    <option key={k}>{k}</option>
-                  ))}
-                </select>
-              </label>
+              <div className="filters">
+                <label>
+                  Category
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                  >
+                    <option value="all">All categories</option>
+                    {Array.from(
+                      new Set(
+                        data.report.findings.map(
+                          (f) => f.detector.split(".")[0],
+                        ),
+                      ),
+                    )
+                      .sort()
+                      .map((c) => (
+                        <option key={c}>{c}</option>
+                      ))}
+                  </select>
+                </label>
+                <label>
+                  Show checks
+                  <select value={filter} onChange={(e) => F(e.target.value)}>
+                    {[
+                      "issues",
+                      "all",
+                      "passed",
+                      "skipped",
+                      "unsupported",
+                      "error",
+                      "detected",
+                      "suspected",
+                    ].map((k) => (
+                      <option key={k}>{k}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
               {filter === "issues" &&
                 !data.report.findings.some((f) =>
                   ["suspected", "detected"].includes(f.status),
@@ -325,6 +377,8 @@ export function Results({
                 const rows = data.report.findings.filter(
                   (f) =>
                     f.severity === level &&
+                    (category === "all" ||
+                      f.detector.split(".")[0] === category) &&
                     (filter === "all" ||
                       (filter === "issues"
                         ? ["suspected", "detected"].includes(f.status)
@@ -336,23 +390,38 @@ export function Results({
                       <h2 className="capitalize">
                         {level} · {rows.length}
                       </h2>
-                      {rows.map((f) => (
-                        <details key={f.id}>
-                          <summary>
-                            {f.title} <small>{f.columns.join(", ")}</small>
-                          </summary>
-                          <small>
-                            {f.detector} · {f.status} · {f.confidence}{" "}
-                            confidence
-                          </small>
-                          <Evidence f={f} />
-                          <h3>Suggested correction</h3>
-                          <p>{f.correction}</p>
-                          <h3>Method and limitations</h3>
-                          <p>
-                            {f.methodology} {f.limitations}
-                          </p>
-                        </details>
+                      {Array.from(
+                        new Set(rows.map((f) => f.detector.split(".")[0])),
+                      ).map((group) => (
+                        <div className="finding-group" key={group}>
+                          <h3>
+                            {group === "overlap" ? "Partition overlap" : group}
+                          </h3>
+                          {rows
+                            .filter((f) => f.detector.split(".")[0] === group)
+                            .map((f) => (
+                              <details key={f.id}>
+                                <summary>
+                                  <span className={"badge " + f.status}>
+                                    {f.status}
+                                  </span>{" "}
+                                  {f.title}{" "}
+                                  <small>{f.columns.join(", ")}</small>
+                                </summary>
+                                <small>
+                                  {f.detector} · {f.status} · {f.confidence}{" "}
+                                  confidence
+                                </small>
+                                <Evidence f={f} />
+                                <h3>Suggested correction</h3>
+                                <p>{f.correction}</p>
+                                <h3>Method and limitations</h3>
+                                <p>
+                                  {f.methodology} {f.limitations}
+                                </p>
+                              </details>
+                            ))}
+                        </div>
                       ))}
                     </section>
                   )

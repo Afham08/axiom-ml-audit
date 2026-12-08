@@ -52,7 +52,7 @@ test("contamination counts, exports and deletion agree", async ({
   page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Delete audit" }).click();
   await expect(
-    page.getByRole("heading", { name: "Analysis history" }),
+    page.getByRole("heading", { name: "Audit history" }),
   ).toBeVisible();
   expect((await request.get(path + "/report")).status()).toBe(404);
   expect(errors).toEqual([]);
@@ -112,7 +112,7 @@ test("unsupported source and invalid upload communicate coverage and errors", as
     mimeType: "text/plain",
     buffer: Buffer.from("getattr(estimator,operation)(rows)"),
   });
-  await page.getByRole("button", { name: "Run analysis" }).click();
+  await page.getByRole("button", { name: "Run audit" }).click();
   await expect(page.getByText(/Source unsupported/)).toBeVisible();
   await expect(
     page.getByText("No issues detected in the completed checks."),
@@ -124,7 +124,7 @@ test("unsupported source and invalid upload communicate coverage and errors", as
     buffer: Buffer.alloc(0),
   });
   await expect(
-    page.getByRole("button", { name: "Run analysis" }),
+    page.getByRole("button", { name: "Run audit" }),
   ).toBeDisabled();
   await expect(page.getByRole("alert")).toContainText("Invalid input");
 });

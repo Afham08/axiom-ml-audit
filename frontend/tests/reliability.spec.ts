@@ -7,9 +7,7 @@ for (const width of [390, 1280]) {
     async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/#new/code");
-      await expect(page).toHaveTitle(
-        "Axiom — Machine Learning Reliability Auditor",
-      );
+      await expect(page).toHaveTitle("New audit · AXIOM");
       const logo = page.getByRole("img", { name: "AXIOM" });
       await expect(logo).toBeVisible();
       await expect
@@ -25,7 +23,7 @@ for (const width of [390, 1280]) {
       await page
         .locator('input[aria-label="Machine learning source code"]')
         .setInputFiles(resolve("../examples/independent_preprocessing.py"));
-      await page.getByRole("button", { name: "Run analysis" }).click();
+      await page.getByRole("button", { name: "Run audit" }).click();
       await page
         .locator("summary")
         .filter({ hasText: "Full-data operation feeds a split" })
@@ -54,8 +52,10 @@ for (const width of [390, 1280]) {
           (f: { detector: string }) => f.detector === "static.before_split",
         ).evidence.line,
       ).toBe(7);
+      if (width <= 850)
+        await page.getByRole("button", { name: "Menu" }).click();
       await page
-        .getByRole("link", { name: "Analysis history", exact: true })
+        .getByRole("link", { name: "Audit history", exact: true })
         .click();
       await page.reload();
       await expect(
@@ -65,7 +65,7 @@ for (const width of [390, 1280]) {
       page.once("dialog", (d) => d.accept());
       await page.getByRole("button", { name: "Delete audit" }).click();
       await expect(
-        page.getByRole("heading", { name: "Analysis history" }),
+        page.getByRole("heading", { name: "Audit history" }),
       ).toBeVisible();
       await expect(page.locator('a[href="#audit/' + id + '"]')).toHaveCount(0);
     },
